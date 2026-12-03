@@ -4,7 +4,8 @@
 }
 
 <div class="row justify-content-center">
-    <div class="col-md-5">
+    <div class="col-md-8 col-lg-5">
+        <div class="kb-form-kart">
         <h1 class="h3 mb-4">Giriş yap</h1>
 
         <form asp-action="Giris" method="post">
@@ -28,11 +29,13 @@
             <button type="submit" class="btn btn-danger w-100">Giriş yap</button>
         </form>
 
-        <p class="mt-4 text-muted small">
-            Hesabın yok mu?
-            <a asp-action="KayitBagisci">Bağışçı olarak kayıt ol</a> ·
-            <a asp-action="KayitKurum">Kurum olarak kayıt ol</a>
-        </p>
+        <hr class="my-4" />
+        <p class="text-muted small mb-2 text-center">Hesabın yok mu?</p>
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+            <a asp-action="KayitBagisci" class="btn btn-sm btn-outline-danger">Bağışçı olarak kayıt ol</a>
+            <a asp-action="KayitKurum" class="btn btn-sm btn-outline-secondary">Kurum olarak kayıt ol</a>
+        </div>
+        </div>
     </div>
 </div>
 

@@ -10,6 +10,18 @@ Her sürüm git'te aynı adla etiketlenir (`git tag v0.1.0`).
 
 ---
 
+## [1.2.0] — 2026-12-03 · Yeni arayüz
+
+### Değişti
+- **Tema:** kan kırmızısı marka rengi, yumuşak sayfa zemini, gölgeli ve yuvarlak köşeli kartlar, beyaz kutu içinde tablolar, tutarlı butonlar ve belirgin odak halkası (renkler WCAG AA karşıtlığına göre seçildi).
+- **Menü:** sabit (yapışkan) üst menü, SVG damla logosu, açık sayfa için yumuşak vurgu, kullanıcı baş harfi rozeti; dar ekranlarda e-posta gizlenir (ekran okuyucuya okunur).
+- **Ana sayfa:** kırmızı tonlu karşılama alanı, "Nasıl çalışır?" dört adımı, bağışçı ve kurum kartları.
+- **Giriş ve kayıt sayfaları:** ortalanmış kart görünümü; hata yokken boş doğrulama kutusu artık görünmüyor.
+- Yeni alt bilgi.
+- Erişilebilirlik denetimi (axe-core, 17 sayfa) yeni tasarımda da 0 ihlal; 358 test geçiyor.
+
+---
+
 ## [1.1.0] — 2026-11-28 · Parolamı unuttum
 
 ### Eklendi

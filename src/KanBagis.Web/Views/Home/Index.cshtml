@@ -1,26 +1,117 @@
 ﻿@{
     ViewData["Title"] = "Ana sayfa";
+    var girisli = User.Identity?.IsAuthenticated == true;
 }
 
-<div class="py-5 text-center">
-    <h1 class="display-5 fw-semibold">Kan Bağışı Yönetim Sistemi</h1>
-    <p class="lead text-muted col-lg-8 mx-auto">
-        Hastanelerin kan ihtiyacını, kan grubu uygun gönüllü bağışçılarla buluşturur.
+<section class="kb-hero mb-5" aria-labelledby="hero-baslik">
+    <svg class="kb-hero-damla" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#fff" d="M12 2.5c-.4 0-.7.2-.9.5C9.3 5.6 5 11.4 5 15a7 7 0 0 0 14 0c0-3.6-4.3-9.4-6.1-12-.2-.3-.5-.5-.9-.5Z"/></svg>
+    <span class="kb-hero-etiket mb-3">
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 21s-7-4.4-9.3-8.6C.9 9 2.7 5 6.4 5c2 0 3.3 1.1 4 2.2.3.5.9.5 1.2 0C12.3 6.1 13.6 5 15.6 5c3.7 0 5.5 4 3.7 7.4C19 16.6 12 21 12 21Z"/></svg>
+        Bir bağış, üç hayat
+    </span>
+    <h1 id="hero-baslik" class="mb-3">Acil kan ihtiyacını<br class="d-none d-md-block" /> doğru bağışçıyla buluşturun</h1>
+    <p class="lead mb-4">
+        Hastane talep açtığı anda, kan grubu uyumlu, bugün bağış yapabilecek ve yakındaki gönüllülere bildirim gider.
+        Bağışçı tek tıkla yanıt verir, stok anında güncellenir.
     </p>
 
-    @if (User.Identity?.IsAuthenticated != true)
+    @if (!girisli)
     {
-        <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
-            <a asp-controller="Hesap" asp-action="KayitBagisci" class="btn btn-danger btn-lg">Bağışçı ol</a>
-            <a asp-controller="Hesap" asp-action="KayitKurum" class="btn btn-outline-secondary btn-lg">Kurum kaydı</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Hesap" asp-action="KayitBagisci" class="btn btn-light btn-lg">Bağışçı ol</a>
+            <a asp-controller="Hesap" asp-action="KayitKurum" class="btn btn-outline-light btn-lg">Kurum kaydı</a>
         </div>
+        <p class="mt-3 mb-0 small" style="color:rgba(255,255,255,.9)">
+            Hesabınız var mı? <a asp-controller="Hesap" asp-action="Giris" class="link-light fw-semibold">Giriş yapın</a>
+        </p>
     }
     else if (User.IsInRole(Roller.Bagisci))
     {
-        <a asp-controller="BagisciPanel" asp-action="Index" class="btn btn-danger btn-lg mt-4">Panelime git</a>
+        <a asp-controller="BagisciPanel" asp-action="Index" class="btn btn-light btn-lg">Panelime git</a>
     }
     else if (User.IsInRole(Roller.Kurum))
     {
-        <a asp-controller="KurumPanel" asp-action="Index" class="btn btn-danger btn-lg mt-4">Kurum paneline git</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="KurumPanel" asp-action="Index" class="btn btn-light btn-lg">Kurum paneline git</a>
+            <a asp-controller="KurumTalep" asp-action="Yeni" class="btn btn-outline-light btn-lg">+ Yeni kan talebi</a>
+        </div>
     }
-</div>
+</section>
+
+<section class="mb-5" aria-labelledby="nasil-baslik">
+    <h2 id="nasil-baslik" class="kb-bolum-baslik mb-3">Nasıl çalışır?</h2>
+    <ol class="row g-3 list-unstyled mb-0">
+        <li class="col-sm-6 col-lg-3">
+            <div class="kb-adim">
+                <div class="kb-adim-no" aria-hidden="true">1</div>
+                <h3 class="h6 fw-bold mb-1">Hastane talep açar</h3>
+                <p class="small text-muted mb-0">Kan grubu, ünite sayısı ve aciliyet seçilir.</p>
+            </div>
+        </li>
+        <li class="col-sm-6 col-lg-3">
+            <div class="kb-adim">
+                <div class="kb-adim-no" aria-hidden="true">2</div>
+                <h3 class="h6 fw-bold mb-1">Uygun bağışçılar bulunur</h3>
+                <p class="small text-muted mb-0">Kan grubu uyumu, son bağış tarihi ve yol mesafesine göre sıralanır.</p>
+            </div>
+        </li>
+        <li class="col-sm-6 col-lg-3">
+            <div class="kb-adim">
+                <div class="kb-adim-no" aria-hidden="true">3</div>
+                <h3 class="h6 fw-bold mb-1">Bağışçı yanıt verir</h3>
+                <p class="small text-muted mb-0">Bildirimi görür, "Gelebilirim" der; hastane iletişim bilgisini görür.</p>
+            </div>
+        </li>
+        <li class="col-sm-6 col-lg-3">
+            <div class="kb-adim">
+                <div class="kb-adim-no" aria-hidden="true">4</div>
+                <h3 class="h6 fw-bold mb-1">Bağış kaydedilir</h3>
+                <p class="small text-muted mb-0">Stok artar, talep kapanır, istatistikler güncellenir.</p>
+            </div>
+        </li>
+    </ol>
+</section>
+
+<section class="mb-4" aria-labelledby="kimler-baslik">
+    <h2 id="kimler-baslik" class="kb-bolum-baslik mb-3">Kimler için?</h2>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card kb-rol-kart">
+                <div class="kb-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.3-8 5.2V21h16v-1.8c0-2.9-3.6-5.2-8-5.2Z"/></svg>
+                </div>
+                <h3 class="h5 fw-bold">Gönüllü bağışçılar</h3>
+                <ul class="text-muted">
+                    <li>Bağışa uygun olup olmadığınızı ve ne zaman uygun olacağınızı görün</li>
+                    <li>Size yakın ve kanınızın uyduğu acil çağrılardan haberdar olun</li>
+                    <li>İsterseniz telefonunuza da bildirim gelsin</li>
+                </ul>
+                @if (!girisli)
+                {
+                    <a asp-controller="Hesap" asp-action="KayitBagisci" class="btn btn-danger mt-auto align-self-start">Bağışçı olarak kayıt ol</a>
+                }
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card kb-rol-kart">
+                <div class="kb-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16h-6v-4h-4v4H4Zm7-15v2H9v2h2v2h2v-2h2V8h-2V6h-2Z"/></svg>
+                </div>
+                <h3 class="h5 fw-bold">Hastaneler ve kurumlar</h3>
+                <ul class="text-muted">
+                    <li>Dakikalar içinde kan talebi açın, uygun bağışçılara otomatik ulaşın</li>
+                    <li>Stoğu izleyin, kritik seviyede uyarı alın</li>
+                    <li>İstatistik panosu ve yapay zekâ destekli tahminle önceden planlayın</li>
+                </ul>
+                @if (!girisli)
+                {
+                    <a asp-controller="Hesap" asp-action="KayitKurum" class="btn btn-outline-danger mt-auto align-self-start">Kurum olarak kayıt ol</a>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<p class="text-center small text-muted mb-0">
+    Hangi kan grubu kime verebilir? <a asp-controller="KanGrubu" asp-action="Index">Kan grubu uyumluluk tablosuna bakın</a>.
+</p>
