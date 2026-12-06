@@ -94,21 +94,26 @@ dotnet test --settings tests/kapsam.runsettings --collect:"XPlat Code Coverage"
 python tests/araclar/kapsam_ozet.py <coverage.cobertura.xml> --dosya
 ```
 
+Son ölçüm: 06.12.2026, v1.8.0, 456 test.
+
 | Proje | Satır | Dal |
 |---|---:|---:|
-| KanBagis.Business | %93,2 | %83,5 |
-| KanBagis.DataAccess | %98,6 | %89,2 |
-| KanBagis.Entities | %96,9 | %100 |
-| KanBagis.Web | %83,0 | %53,4 |
-| **Toplam** | **%92,4** (2768/2996) | **%75,5** (791/1048) |
+| KanBagis.Business | %93,1 (1880/2020) | %82,7 (695/840) |
+| KanBagis.DataAccess | %98,8 (754/763) | %90,0 (72/80) |
+| KanBagis.Entities | %96,5 (139/144) | %100 (6/6) |
+| KanBagis.Web | %80,8 (724/896) | %56,6 (250/442) |
+| **Toplam** | **%91,5** (3497/3823) | **%74,8** (1023/1368) |
 
-Hafta 12 sonunda: satır %91,7, dal %73,5. Bu hafta eklenen testler en çok Web katmanındaki hata yollarını kapsadı
-(Web dal kapsamı %46,6 → %53,4; StokController %48 → %100).
+Gelişim: Hafta 12 satır %91,7 / dal %73,5 → Hafta 13 (v0.6.1) %92,4 / %75,5 → v1.8.0 %91,5 / %74,8.
+Kod 2996 satırdan 3823 satıra çıktı; yeni kodun çoğu testle kapsandı (ör. `EpostaDogrulamaService`, `TekKullanimlikKod`,
+`ParolaSifirlamaService` %100, `KurumOnayService` %98,8). Toplamdaki küçük düşüşün nedeni aşağıdaki iki yeni dosya.
 
 **En düşük dosyalar ve neden:**
 
 | Dosya | Satır | Açıklama |
 |---|---:|---|
+| `Web/YoneticiKomutu.cs` | %0 | Komut satırında parolayı gizli soran etkileşimli kod (`Console.ReadKey`); otomatik testte klavye yok. Asıl iş (`YoneticiEkleAsync`) servis testlerinde; "girdi yönlendirilirse parola sormadan çık" koruması elle denendi. |
+| `Bagiscilar/BagisHatirlatmaService.cs` | %78 | Hatırlatma kuralları %100 test edildi; kapsanmayan kısım saatte bir çalışan arka plan döngüsü (zamanlayıcı). |
 | `Tahmin/LlmIstemcisi.cs` | %16 | Gerçek Claude API çağrısı; anahtar ve ücret gerektirir. Davranışı sahte istemciyle test ediliyor (A-02). |
 | `Web/Gorunum.cs` | %54 | Enum → Türkçe metin/renk eşlemeleri; her dalı tek tek test etmek değer katmıyor. |
 | `Web/Controllers/*` | %64–77 | Kalan dallar çoğunlukla `Forbid()` (oturumda hastane kimliği yoksa), çerez bozulmadıkça oluşmuyor. |
