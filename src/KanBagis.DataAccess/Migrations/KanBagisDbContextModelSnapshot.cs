@@ -139,6 +139,9 @@ namespace KanBagis.DataAccess.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("SilinmeTarihi")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("SmsIzni")
                         .HasColumnType("INTEGER");
 

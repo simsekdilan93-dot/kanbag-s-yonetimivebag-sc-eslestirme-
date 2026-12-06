@@ -21,6 +21,12 @@ public interface IBagisciRepository : IRepository<Bagisci>
     Task<List<HatirlatmaAdayi>> HatirlatmaAdaylariAsync(DateTime enGecSonBagis, int enFazla);
 
     Task HatirlatildiAsync(int bagisciId, DateTime zaman);
+
+    /// <summary>
+    /// KVKK — hesabı sil (tek transaction): açık taleplerdeki bildirimleri silinir, bağışçının kişisel verileri anonimleştirilir,
+    /// giriş hesabı (ve doğrulama kodları) silinir. Bağış kayıtları kişiye bağlanamaz hâlde istatistik için kalır.
+    /// </summary>
+    Task HesabiSilVeAnonimlestirAsync(int kullaniciId, int bagisciId, DateTime simdi);
     Task<DateTime?> SonBagisTarihiAsync(int bagisciId);
     Task<int> BagisSayisiAsync(int bagisciId);
     Task<Bagisci?> KanGrubuylaGetirAsync(int id);
@@ -44,6 +50,7 @@ public class BagisciRepository(KanBagisDbContext context) : EfRepository<Bagisci
              // v1.5.0: e-postasını doğrulamamış hesaba çağrı gitmez (başkasının adına açılmış olabilir).
              // Hesabı olmayan bağışçılar (örnek veri) etkilenmez.
              .Where(b => !Context.Kullanicilar.Any(k => k.BagisciId == b.Id && !k.EpostaDogrulandi))
+             .Where(b => b.SilinmeTarihi == null)   // v1.7.0: hesabını silen bağışçıya çağrı gitmez
              .OrderBy(b => b.Ad)
              .Select(b => new BagisciAdayi(b, b.Bagislar.Max(x => (DateTime?)x.BagisTarihi)))
              .ToListAsync();
@@ -61,6 +68,38 @@ public class BagisciRepository(KanBagisDbContext context) : EfRepository<Bagisci
             .Take(enFazla)
             .ToListAsync();
         return satirlar.Select(s => new HatirlatmaAdayi(s.Bagisci, s.Son, s.Eposta)).ToList();
+    }
+
+    public async Task HesabiSilVeAnonimlestirAsync(int kullaniciId, int bagisciId, DateTime simdi)
+    {
+        await using var islem = await Context.Database.BeginTransactionAsync();
+
+        // Açık taleplerdeki bildirimler: kurum artık bu kişiyi "kabul eden" listesinde görmez, yeni çağrıya yanıt da veremez.
+        // Kapanmış taleplerin bildirimleri istatistik (yanıt oranları) için kalır; kişiye bağlanamaz.
+        await Context.Bildirimler
+            .Where(b => b.BagisciId == bagisciId && b.KanTalebi.Durum == TalepDurumu.Acik)
+            .ExecuteDeleteAsync();
+
+        // TC benzersiz ve 11 karakter olmalı: "S" + Id. Harf içerdiği için gerçek bir TC ile asla çakışmaz.
+        var anonimTc = "S" + bagisciId.ToString("D10");
+        // Doğum tarihi yalnızca yıla indirgenir (yaş dağılımı istatistiği için yeterli, kişiyi belirlemez).
+        var dogumYili = await Tablo.Where(b => b.Id == bagisciId).Select(b => b.DogumTarihi.Year).SingleAsync();
+        await Tablo.Where(b => b.Id == bagisciId).ExecuteUpdateAsync(s => s
+            .SetProperty(b => b.Ad, "Silinmiş")
+            .SetProperty(b => b.Soyad, "bağışçı")
+            .SetProperty(b => b.TcKimlikNo, anonimTc)
+            .SetProperty(b => b.Telefon, "")
+            .SetProperty(b => b.Eposta, (string?)null)
+            .SetProperty(b => b.AnlikBildirimKanali, (string?)null)
+            .SetProperty(b => b.SmsIzni, false)
+            .SetProperty(b => b.HatirlatmaIzni, false)
+            .SetProperty(b => b.DogumTarihi, new DateOnly(dogumYili, 1, 1))
+            .SetProperty(b => b.SilinmeTarihi, (DateTime?)simdi));
+
+        // Giriş hesabı silinir; doğrulama kodları Cascade ile gider.
+        await Context.Kullanicilar.Where(k => k.Id == kullaniciId).ExecuteDeleteAsync();
+
+        await islem.CommitAsync();
     }
 
     public Task HatirlatildiAsync(int bagisciId, DateTime zaman) =>

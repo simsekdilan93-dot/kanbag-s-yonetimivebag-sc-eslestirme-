@@ -32,6 +32,10 @@ public enum GirisDurumu { Basarili, HataliBilgi, HesapKilitli }
 
 public record GirisSonucu(GirisDurumu Durum, Kullanici? Kullanici = null, DateTime? KilitBitisTarihi = null);
 
+public enum HesapSilmeDurumu { Silindi, ParolaHatali, HesapKilitli, Desteklenmiyor }
+
+public record HesapSilmeSonucu(HesapSilmeDurumu Durum, string? Mesaj = null);
+
 public enum ParolaDegistirmeDurumu { Basarili, MevcutParolaHatali, HesapKilitli, ParolaGecersiz }
 
 public record ParolaDegistirmeSonucu(ParolaDegistirmeDurumu Durum, string? Mesaj = null, Kullanici? Kullanici = null);

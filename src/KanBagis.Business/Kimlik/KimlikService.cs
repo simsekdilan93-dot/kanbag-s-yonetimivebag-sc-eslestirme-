@@ -17,6 +17,9 @@ public interface IKimlikService
     /// <summary>Giriş yapmış kullanıcının parolasını, mevcut parolasını doğrulayarak değiştirir.</summary>
     Task<ParolaDegistirmeSonucu> ParolaDegistirAsync(int kullaniciId, string mevcutParola, string yeniParola);
 
+    /// <summary>KVKK: bağışçı kendi hesabını siler (parola sorulur). Kişisel veriler anonimleştirilir.</summary>
+    Task<HesapSilmeSonucu> HesabiSilAsync(int kullaniciId, string parola);
+
     /// <summary>Oturum çerezindeki parola damgası hâlâ geçerli mi? (Parola değişince eski oturumlar düşer.)</summary>
     Task<bool> OturumGecerliMiAsync(int kullaniciId, string? parolaDamgasi);
 }
@@ -193,6 +196,37 @@ public sealed class KimlikService(
         kullanici.BasarisizGirisSayisi = 0;
         await kullanicilar.GuncelleAsync(kullanici);
         return new ParolaDegistirmeSonucu(ParolaDegistirmeDurumu.Basarili, Kullanici: kullanici);
+    }
+
+    public async Task<HesapSilmeSonucu> HesabiSilAsync(int kullaniciId, string parola)
+    {
+        var kullanici = await kullanicilar.IdIleGetirAsync(kullaniciId);
+        if (kullanici is null) return new(HesapSilmeDurumu.ParolaHatali, "Parola hatalı.");
+        // Kurum hesabı kurumun (hastanenin) kaydıdır, kişisel veri değil; açık talepler ve bağış kayıtları ona bağlı.
+        if (kullanici.Rol != KullaniciRolu.Bagisci || kullanici.BagisciId is not { } bagisciId)
+            return new(HesapSilmeDurumu.Desteklenmiyor, "Kurum ve yönetici hesapları buradan silinemez; sistem yöneticisine başvurun.");
+
+        var simdi = Simdi();
+        if (kullanici.KilitBitisTarihi > simdi)
+            return new(HesapSilmeDurumu.HesapKilitli, Kilitli(kullanici).Mesaj);
+
+        // Parola sorulur: açık kalmış bir oturumdan hesabı başkası silemesin. Yanlışlar giriş sayacına eklenir.
+        if (!hasher.Dogrula(parola ?? "", kullanici.ParolaHash))
+        {
+            kullanici.BasarisizGirisSayisi++;
+            if (kullanici.BasarisizGirisSayisi >= MaksimumHataliDeneme)
+            {
+                kullanici.KilitBitisTarihi = simdi + KilitSuresi;
+                kullanici.BasarisizGirisSayisi = 0;
+                await kullanicilar.GuncelleAsync(kullanici);
+                return new(HesapSilmeDurumu.HesapKilitli, Kilitli(kullanici).Mesaj);
+            }
+            await kullanicilar.GuncelleAsync(kullanici);
+            return new(HesapSilmeDurumu.ParolaHatali, "Parola hatalı.");
+        }
+
+        await bagiscilar.HesabiSilVeAnonimlestirAsync(kullanici.Id, bagisciId, simdi);
+        return new(HesapSilmeDurumu.Silindi);
     }
 
     public async Task<bool> OturumGecerliMiAsync(int kullaniciId, string? parolaDamgasi)

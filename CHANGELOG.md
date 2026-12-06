@@ -10,6 +10,22 @@ Her sürüm git'te aynı adla etiketlenir (`git tag v0.1.0`).
 
 ---
 
+## [1.7.0] — 2026-12-06 · Hesabımı sil (KVKK)
+
+### Eklendi
+- **Hesabımı sil** (`/Hesap/HesabimiSil`, profil sayfasının altındaki bağlantı): bağışçı, parolasını girip onay kutusunu işaretleyerek hesabını kalıcı olarak siler. Giriş hesabı ve doğrulama kodları silinir; ad, TC, telefon, e-posta ve telefon bildirim ayarları silinir, doğum tarihi yıla indirilir; açık taleplerdeki bildirimleri kaldırılır; tüm cihazlardaki oturumlar kapanır.
+- Geçmiş bağışlar stok ve istatistik doğruluğu için **"Silinmiş bağışçı"** olarak, kişiye bağlanamayacak şekilde kalır. Silinmiş bağışçı eşleştirmeye ve hatırlatmaya girmez; aynı kişi aynı e-posta ve TC ile yeniden kayıt olabilir.
+- Yanlış parola giriş sayacına eklenir (5'te kilit). Kurum ve yönetici hesapları bu yolla silinemez.
+- Veritabanı: `Bagiscilar.SilinmeTarihi`.
+
+### Düzeltildi
+- Onay kutusundaki `[Range(typeof(bool), "true", "true")]` kuralı tarayıcı doğrulamasında kutu işaretliyken de formu engelliyordu (tarayıcı denemesinde bulundu, sunucu testleri yakalamamıştı). Yalnızca sunucuda çalışan `[IsaretliOlmali]` kuralıyla değiştirildi.
+
+### Testler
+- 10 yeni test (anonimleştirme, bildirimlerin silinmesi ve bağışların kalması, eşleştirme dışı kalma, yeniden kayıt, kilit, kurum hesabı, kod silme, oturumların düşmesi, CSRF); toplam 456 test geçiyor. Erişilebilirlik denetimi yeni sayfada 0 ihlal.
+
+---
+
 ## [1.6.0] — 2026-12-06 · Yeniden bağış hatırlatması
 
 ### Eklendi

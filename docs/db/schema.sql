@@ -1185,3 +1185,61 @@ VALUES ('20261206101139_BagisHatirlatmasi', '10.0.13');
 
 COMMIT;
 
+BEGIN TRANSACTION;
+ALTER TABLE "Bagiscilar" ADD "SilinmeTarihi" TEXT NULL;
+
+UPDATE "Bagiscilar" SET "SilinmeTarihi" = NULL
+WHERE "Id" = 1;
+SELECT changes();
+
+
+UPDATE "Bagiscilar" SET "SilinmeTarihi" = NULL
+WHERE "Id" = 2;
+SELECT changes();
+
+
+UPDATE "Bagiscilar" SET "SilinmeTarihi" = NULL
+WHERE "Id" = 3;
+SELECT changes();
+
+
+UPDATE "Bagiscilar" SET "SilinmeTarihi" = NULL
+WHERE "Id" = 4;
+SELECT changes();
+
+
+UPDATE "Bagiscilar" SET "SilinmeTarihi" = NULL
+WHERE "Id" = 5;
+SELECT changes();
+
+
+UPDATE "Bagiscilar" SET "SilinmeTarihi" = NULL
+WHERE "Id" = 6;
+SELECT changes();
+
+
+UPDATE "Bagiscilar" SET "SilinmeTarihi" = NULL
+WHERE "Id" = 7;
+SELECT changes();
+
+
+UPDATE "Bagiscilar" SET "SilinmeTarihi" = NULL
+WHERE "Id" = 8;
+SELECT changes();
+
+
+UPDATE "Bagiscilar" SET "SilinmeTarihi" = NULL
+WHERE "Id" = 9;
+SELECT changes();
+
+
+UPDATE "Bagiscilar" SET "SilinmeTarihi" = NULL
+WHERE "Id" = 10;
+SELECT changes();
+
+
+INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261206103559_BagisciSilme', '10.0.13');
+
+COMMIT;
+

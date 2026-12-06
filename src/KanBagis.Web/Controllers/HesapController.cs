@@ -183,6 +183,38 @@ public class HesapController(IKimlikService kimlik, ITanimService tanimlar, IPar
 
     private int KullaniciId() => User.SayiGetir(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value;
 
+    // ---------------- HESABIMI SİL (KVKK, v1.7.0) ----------------
+
+    [Authorize(Roles = Roller.Bagisci)]
+    [HttpGet]
+    public IActionResult HesabimiSil() => View(new HesabimiSilViewModel());
+
+    [Authorize(Roles = Roller.Bagisci)]
+    [HttpPost]
+    public async Task<IActionResult> HesabimiSil(HesabimiSilViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+
+        var sonuc = await kimlik.HesabiSilAsync(KullaniciId(), model.Parola);
+        switch (sonuc.Durum)
+        {
+            case HesapSilmeDurumu.ParolaHatali:
+                ModelState.AddModelError(nameof(model.Parola), sonuc.Mesaj!);
+                return View(model);
+            case HesapSilmeDurumu.HesapKilitli:
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                TempData["Mesaj"] = sonuc.Mesaj;
+                return RedirectToAction(nameof(Giris));
+            case HesapSilmeDurumu.Desteklenmiyor:
+                ModelState.AddModelError(string.Empty, sonuc.Mesaj!);
+                return View(model);
+        }
+
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        TempData["Mesaj"] = "Hesabınız silindi ve kişisel verileriniz kaldırıldı. Bağışlarınız için teşekkür ederiz.";
+        return RedirectToAction("Index", "Home");
+    }
+
     // ---------------- ÇIKIŞ ----------------
 
     [HttpPost]

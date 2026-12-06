@@ -23,3 +23,4 @@ Her haftanın kodu git geçmişinde, sürümler etiket (tag) olarak durur: [Sür
 - [x] **Final sonrası (v1.5.0):** Kayıtta e-posta doğrulama: kod girilmeden hesap kullanılamaz, doğrulanmamış bağışçıya çağrı gitmez; kod tablosu ortaklaştırıldı ([Guvenlik-Notu.md](Guvenlik-Notu.md) §12)
 - [x] **Final sonrası (v1.5.1):** A-01 düzeltmesi: istatistik ve tahmin gün/hafta sınırları Türkiye saatine göre ([test/Hata-Kayitlari.md](test/Hata-Kayitlari.md))
 - [x] **Final sonrası (v1.6.0):** Yeniden bağış hatırlatması: bekleme süresi dolan bağışçıya bir kez e-posta / anlık bildirim ([Guvenlik-Notu.md](Guvenlik-Notu.md) §13)
+- [x] **Final sonrası (v1.7.0):** Hesabımı sil (KVKK): kişisel veriler silinir/anonimleşir, bağış kayıtları kişiye bağlanamadan kalır ([Guvenlik-Notu.md](Guvenlik-Notu.md) §14)

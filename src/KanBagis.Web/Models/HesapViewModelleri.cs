@@ -60,6 +60,20 @@ public class EpostaDogrulaViewModel
     public string Kod { get; set; } = string.Empty;
 }
 
+public class HesabimiSilViewModel
+{
+    [Required(ErrorMessage = "Parolanızı girin.")]
+    [DataType(DataType.Password)]
+    [Display(Name = "Parola")]
+    public string Parola { get; set; } = string.Empty;
+
+    // [Range(typeof(bool), "true", "true")] kullanılmaz: tarayıcı doğrulaması "true"yu sayı gibi karşılaştırıp kutu
+    // işaretliyken de formu engelliyordu (v1.7.0 tarayıcı denemesinde bulundu). Bu kural yalnızca sunucuda çalışır.
+    [IsaretliOlmali(ErrorMessage = "Devam etmek için kutuyu işaretleyin.")]
+    [Display(Name = "Hesabımın ve kişisel verilerimin kalıcı olarak silineceğini anlıyorum.")]
+    public bool Onay { get; set; }
+}
+
 public class ParolaDegistirViewModel
 {
     [Required(ErrorMessage = "Mevcut parolanızı girin.")]
@@ -163,4 +177,11 @@ public sealed class TcKimlikNoAttribute : ValidationAttribute
 
     public override bool IsValid(object? value) =>
         value is null || BagisciDogrulama.TcKimlikNoGecerliMi(value as string);
+}
+
+/// <summary>Onay kutusu işaretli (true) olmalı. İstemci kuralı yoktur; doğrulama sunucuda yapılır.</summary>
+[AttributeUsage(AttributeTargets.Property)]
+public sealed class IsaretliOlmaliAttribute : ValidationAttribute
+{
+    public override bool IsValid(object? value) => value is true;
 }

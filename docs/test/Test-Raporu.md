@@ -1,18 +1,18 @@
-# Test Sonuç Raporu (Hafta 13'te hazırlandı, güncel: v1.6.0)
+# Test Sonuç Raporu (Hafta 13'te hazırlandı, güncel: v1.7.0)
 
 | | |
 |---|---|
 | Tarih | 26.11.2026 (ilk sürüm) · 06.12.2026 (son çalıştırma) |
 | Komut | `dotnet test` |
-| Sonuç | **446 test, 446 geçti, 0 başarısız, 0 atlandı** (~32 sn) |
+| Sonuç | **456 test, 456 geçti, 0 başarısız, 0 atlandı** (~35 sn) |
 | Araçlar | xUnit 2.9, `WebApplicationFactory` (uçtan uca), bellek içi SQLite (gerçek migration'larla), coverlet (kapsam) |
 
 ## 1. Test piramidi
 
 ```
-            ▲   Uçtan uca (HTTP)        80   %18   gerçek uygulama + gerçek HTTP isteği + çerez + CSRF
-           ▲▲▲  Entegrasyon (veritabanı) 219  %49   servis + depo + gerçek SQLite (migration, kısıtlar, transaction)
-         ▲▲▲▲▲  Birim                   147  %33   saf fonksiyonlar, sahte nesneler (HTTP, LLM, zaman)
+            ▲   Uçtan uca (HTTP)        83   %18   gerçek uygulama + gerçek HTTP isteği + çerez + CSRF
+           ▲▲▲  Entegrasyon (veritabanı) 226  %50   servis + depo + gerçek SQLite (migration, kısıtlar, transaction)
+         ▲▲▲▲▲  Birim                   147  %32   saf fonksiyonlar, sahte nesneler (HTTP, LLM, zaman)
 ```
 
 Sınıflandırma testin gövdesine göre otomatik yapıldı (`tests/araclar/test_piramidi.py`).
@@ -47,8 +47,9 @@ iş kurallarının bir kısmını veritabanı kısıtlarıyla **birlikte** sına
 | KurumOnayTestleri | | 19 | | 19 |
 | EpostaDogrulamaTestleri | | 14 | | 14 |
 | BagisHatirlatmaTestleri | 1 | 12 | | 13 |
-| YetkilendirmeTestleri | | | 80 | 80 |
-| **Toplam** | **147** | **219** | **80** | **446** |
+| HesapSilmeTestleri | | 7 | | 7 |
+| YetkilendirmeTestleri | | | 83 | 83 |
+| **Toplam** | **147** | **226** | **83** | **456** |
 
 ## 2. Kritik akışlar → testler
 
@@ -140,4 +141,5 @@ Her hafta tüm takım çalıştırılır; önceki haftaların testleri değişti
 | v1.4.0 | 404 |
 | v1.5.0 | 428 |
 | v1.5.1 | 432 |
-| v1.6.0 | **446** |
+| v1.6.0 | 446 |
+| v1.7.0 | **456** |

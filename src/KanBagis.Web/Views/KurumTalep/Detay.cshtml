@@ -89,7 +89,7 @@ else
                 {
                     <tr>
                         <td>@k.AdSoyad</td>
-                        <td><a href="tel:@k.Telefon">@k.Telefon</a></td>
+                        <td>@if (string.IsNullOrEmpty(k.Telefon)) { <span class="text-muted">—</span> } else { <a href="tel:@k.Telefon">@k.Telefon</a> }</td>
                         <td>@k.KanGrubu</td>
                         <td>@k.Il</td>
                         <td>@Gorunum.Yol(k.MesafeKm, k.YolDakika, k.Kaynak)</td>

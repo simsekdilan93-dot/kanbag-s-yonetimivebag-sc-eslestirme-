@@ -30,6 +30,12 @@ public class Bagisci : IEntity
     /// <summary>Son hatırlatmanın zamanı. Son bağıştan sonra hatırlatma yapıldıysa bir daha yapılmaz (her bağışa bir hatırlatma).</summary>
     public DateTime? SonHatirlatmaTarihi { get; set; }
 
+    /// <summary>
+    /// Bağışçı hesabını sildiğinde (KVKK, v1.7.0) doldurulur. Kişisel veriler silinir/anonimleştirilir; satır, bağış
+    /// kayıtları (stok hareketi, istatistik) kişiye bağlanamayacak şekilde kalsın diye durur. Silinmiş bağışçı eşleştirmeye girmez.
+    /// </summary>
+    public DateTime? SilinmeTarihi { get; set; }
+
     public int KanGrubuId { get; set; }
     public KanGrubu KanGrubu { get; set; } = null!;
 

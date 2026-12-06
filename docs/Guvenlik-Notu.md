@@ -155,3 +155,16 @@ Doğrulama geri alınamadığı için doğrulanmış kullanıcıda her istekte v
 | Başkasının adresine ileti gitmesi | Yalnızca e-postası doğrulanmış hesaplar |
 | Gece rahatsız etme | Türkiye saatiyle 09:00–21:00 dışında gönderilmez |
 | Kişisel verinin telefon servisine gitmesi | Anlık bildirim metninde ad, telefon, kan grubu yok; SMS kullanılmaz |
+
+## 14. Hesabımı sil — KVKK (v1.7.0)
+
+| Gereksinim / tehdit | Önlem |
+|---|---|
+| Silme hakkı (KVKK m. 7, 11) | Bağışçı hesabını kendisi siler; giriş hesabı silinir, kişisel veriler (ad, TC, telefon, e-posta, bildirim kanalı) silinir, doğum tarihi yıla indirilir |
+| Kan stoğu ve istatistiğin bozulmaması | Bağış kayıtları silinmez; bağışçı satırı "Silinmiş bağışçı" olarak, kişiye bağlanamayacak şekilde kalır (anonimleştirme) |
+| Açık kalmış oturumdan başkasının hesabı silmesi | Parola sorulur; yanlışlar giriş sayacına eklenir (5'te kilit); onay kutusu zorunlu; CSRF belirteci |
+| Silinen kişiye yeniden ileti gitmesi | Silinmiş bağışçı eşleştirmeye ve hatırlatmaya girmez; açık taleplerdeki bildirimleri silinir |
+| Silinen hesabın açık oturumları | Hesap satırı silindiği için diğer cihazlardaki oturumlar ilk istekte düşer (parola damgası denetimi) |
+| Benzersizlik | TC alanı "S" + Id ile doldurulur; harf içerdiği için gerçek TC ile çakışmaz, kişi aynı TC ile yeniden kayıt olabilir |
+
+İşlem tek transaction'dadır: yarıda kalırsa hiçbir şey değişmez. Kurum hesabı kişisel veri değil kurum kaydı olduğu için bu yolla silinmez.

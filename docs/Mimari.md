@@ -1,6 +1,6 @@
 # Mimari
 
-Proje **katmanlı mimari** (sunum / iş / veri) ile kuruludur. Bu belge v1.6.0 itibarıyla günceldir.
+Proje **katmanlı mimari** (sunum / iş / veri) ile kuruludur. Bu belge v1.7.0 itibarıyla günceldir.
 
 ```mermaid
 flowchart TD
@@ -40,7 +40,7 @@ flowchart TD
 
 | Modül | Web | Business | DataAccess | Belge |
 |---|---|---|---|---|
-| Kimlik ve yetki (parolamı değiştir: v1.3.0) | `HesapController` | `KimlikService`, `ParolaHasher` | `KullaniciRepository` | [Güvenlik notu](Guvenlik-Notu.md) |
+| Kimlik ve yetki (parolamı değiştir: v1.3.0, hesabımı sil: v1.7.0) | `HesapController` | `KimlikService`, `ParolaHasher` | `KullaniciRepository` | [Güvenlik notu](Guvenlik-Notu.md) |
 | Kurum onayı (v1.4.0) | `YoneticiController`, `[OnayliKurum]` filtresi, `yonetici-ekle` komutu | `KurumOnayService` | `HastaneRepository` | [Güvenlik notu §11](Guvenlik-Notu.md) |
 | Parolamı unuttum (v1.1.0), e-posta doğrulama (v1.5.0) | `HesapController` (`ParolamiUnuttum`, `ParolaYenile`, `EpostaDogrula`), genel `EpostaDogrulamaFiltresi` | `ParolaSifirlamaService`, `EpostaDogrulamaService`, `TekKullanimlikKod`, `SmtpEpostaGonderici` (SMTP yoksa .eml klasörü) | `DogrulamaKoduRepository` | [Güvenlik notu §9](Guvenlik-Notu.md) |
 | Bağışçı ve kan grubu (hatırlatma: v1.6.0) | `BagisciPanelController`, `KanGrubuController` | `BagisciService`, `BagisUygunlukKurali`, `KanGrubuUyumlulugu`, `BagisHatirlatmaService` + saatlik arka plan servisi | `BagisciRepository` | [modül](moduller/Bagisci-ve-Kan-Grubu-Modulu.md) |

@@ -7,6 +7,7 @@ Her düzeltilen hatanın bir testi vardır; hata geri gelirse test kırmızıya 
 
 | No | Hata | Önem | Durum | Regresyon testi |
 |---|---|---|---|---|
+| H17-01 | "Hesabımı sil" onay kutusu: `[Range(typeof(bool), "true", "true")]` tarayıcı doğrulamasında kutu işaretliyken de formu engelliyordu; sunucu testleri geçtiği için yalnızca tarayıcı denemesinde görüldü (v1.7.0) | Orta | Düzeltildi | `Onay_kutusu_isaretlenmeden_*`, tarayıcı betiği |
 | A-01 | İstatistik panosu ve tahmin dönem/hafta sınırlarını UTC gece yarısına göre çiziyordu: Türkiye'de 00:00–03:00 arası açılan talep önceki güne/haftaya sayılıyordu (v1.5.1) | Düşük | Düzeltildi | `A01_*` (3'ü eski kodda kırmızı) |
 | H15-01 | Kritik stok uyarısı mesajında "KRİTİK" yerine "KRITIK" (`ToUpperInvariant`); final uçtan uca provada bulundu | Düşük | Düzeltildi | `H15_01_*` |
 | H13-01 | "Bugün" UTC'ye göre hesaplanıyordu: her gece 00:00–03:00 arası yaş ve 90/120 gün kuralı bir gün kayık | Yüksek | Düzeltildi | `H13_01_*` (4 test) |

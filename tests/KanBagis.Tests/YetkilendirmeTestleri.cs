@@ -622,6 +622,58 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
         Assert.True(Izin());
     }
 
+    // ---------------- v1.7.0: Hesabımı sil (KVKK) ----------------
+
+    [Fact]
+    public async Task Bagisci_hesabini_silince_oturumu_kapanir_bir_daha_giris_yapamaz()
+    {
+        var eposta = await BagisciOlusturAsync();
+        var istemci = await GirisYapmisIstemciAsync(eposta);
+        var digerCihaz = await GirisYapmisIstemciAsync(eposta);
+        Assert.Contains("href=\"/Hesap/HesabimiSil\"", await istemci.GetStringAsync("/BagisciPanel/Profil"));
+
+        var yanit = await istemci.PostAsync("/Hesap/HesabimiSil", Form(await TokenAlAsync(istemci, "/Hesap/HesabimiSil"),
+            ("Parola", Parola), ("Onay", "true")));
+
+        Assert.Equal(HttpStatusCode.Redirect, yanit.StatusCode);
+        Assert.Equal("/", yanit.Headers.Location!.ToString());
+        Assert.Contains("Hesabınız silindi", await istemci.GetStringAsync("/"));
+        Assert.Contains("/Hesap/Giris", (await istemci.GetAsync("/BagisciPanel")).Headers.Location!.ToString());
+        Assert.Contains("/Hesap/Giris", (await digerCihaz.GetAsync("/BagisciPanel")).Headers.Location!.ToString());   // diğer oturum da düşer
+        Assert.Contains("E-posta veya parola hatalı", await (await GirisFormuGonderAsync(YeniIstemci(), eposta, Parola)).Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Onay_kutusu_isaretlenmeden_ya_da_yanlis_parolayla_hesap_silinmez()
+    {
+        var eposta = await BagisciOlusturAsync();
+        var istemci = await GirisYapmisIstemciAsync(eposta);
+
+        var onaysiz = await istemci.PostAsync("/Hesap/HesabimiSil", Form(await TokenAlAsync(istemci, "/Hesap/HesabimiSil"), ("Parola", Parola)));
+        Assert.Contains("kutuyu işaretleyin", await onaysiz.Content.ReadAsStringAsync());
+
+        var yanlis = await istemci.PostAsync("/Hesap/HesabimiSil", Form(await TokenAlAsync(istemci, "/Hesap/HesabimiSil"),
+            ("Parola", "Yanlis1234"), ("Onay", "true")));
+        Assert.Contains("Parola hatalı.", await yanlis.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.OK, (await istemci.GetAsync("/BagisciPanel")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Hesap_silme_sayfasi_kuruma_ve_girissize_kapali_csrfsiz_istek_reddedilir()
+    {
+        Assert.Contains("/Hesap/Giris", (await YeniIstemci().GetAsync("/Hesap/HesabimiSil")).Headers.Location!.ToString());
+        var kurum = await GirisYapmisIstemciAsync(await KurumOlusturAsync());
+        Assert.Contains("/Hesap/ErisimEngellendi", (await kurum.GetAsync("/Hesap/HesabimiSil")).Headers.Location!.ToString());
+
+        var bagisci = await GirisYapmisIstemciAsync(await BagisciOlusturAsync());
+        var csrfsiz = await bagisci.PostAsync("/Hesap/HesabimiSil", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Parola"] = Parola, ["Onay"] = "true",
+        }));
+        Assert.Equal(HttpStatusCode.BadRequest, csrfsiz.StatusCode);
+    }
+
     // ---------------- Hafta 14: dağıtım ve kullanılabilirlik ----------------
 
     [Fact]
