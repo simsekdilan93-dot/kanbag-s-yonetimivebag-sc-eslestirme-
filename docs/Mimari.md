@@ -1,6 +1,6 @@
 # Mimari
 
-Proje **katmanlı mimari** (sunum / iş / veri) ile kuruludur. Bu belge v0.7.0 itibarıyla günceldir.
+Proje **katmanlı mimari** (sunum / iş / veri) ile kuruludur. Bu belge v1.2.0 itibarıyla günceldir.
 
 ```mermaid
 flowchart TD
@@ -13,11 +13,13 @@ flowchart TD
     X1[[OSRM<br/>yol mesafesi]]
     X2[[ntfy / Twilio<br/>telefon bildirimi]]
     X3[[Claude API<br/>tahmin]]
+    X4[[SMTP<br/>parola sıfırlama e-postası]]
 
     W --> B --> D --> DB
     B --> X1
     B --> X2
     B --> X3
+    B --> X4
     W -.-> E
     B -.-> E
     D -.-> E
@@ -39,6 +41,7 @@ flowchart TD
 | Modül | Web | Business | DataAccess | Belge |
 |---|---|---|---|---|
 | Kimlik ve yetki | `HesapController` | `KimlikService`, `ParolaHasher` | `KullaniciRepository` | [Güvenlik notu](Guvenlik-Notu.md) |
+| Parolamı unuttum (v1.1.0) | `HesapController` (`ParolamiUnuttum`, `ParolaYenile`) | `ParolaSifirlamaService`, `SmtpEpostaGonderici` (SMTP yoksa .eml klasörü) | `ParolaSifirlamaRepository` | [Güvenlik notu §9](Guvenlik-Notu.md) |
 | Bağışçı ve kan grubu | `BagisciPanelController`, `KanGrubuController` | `BagisciService`, `BagisUygunlukKurali`, `KanGrubuUyumlulugu` | `BagisciRepository` | [modül](moduller/Bagisci-ve-Kan-Grubu-Modulu.md) |
 | Talep ve eşleştirme | `KurumTalepController`, `KurumPanelController` | `TalepService`, `EslestirmeService`, `BildirimService`, `AciliyetKurallari` | `KanTalebiRepository`, `BildirimRepository`, `BagisRepository` | [modül](moduller/Talep-ve-Eslestirme-Modulu.md) |
 | Harici servisler | — | `OsrmMesafeServisi`, `NtfyKanali`, `TwilioSmsKanali`, `DisBildirimGonderici` + arka plan servisi | `BildirimRepository` | [Harici API](Harici-API.md) |

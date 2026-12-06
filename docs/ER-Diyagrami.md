@@ -1,5 +1,8 @@
 # ER Diyagramı
 
+Güncel şema (v1.2.0): **11 tablo**. Hafta 4'teki ilk 8 tabloya sonradan eklenenler: stok hareketleri ve uyarıları (Hafta 11),
+tahmin kayıtları (Hafta 10), parola sıfırlama kodları (v1.1.0). Tam SQL: [db/schema.sql](db/schema.sql).
+
 ```mermaid
 erDiagram
     KAN_GRUBU ||--o{ BAGISCI : "sahiptir"
@@ -12,6 +15,13 @@ erDiagram
     KAN_TALEBI ||--o{ BILDIRIM : "gönderilir"
     BAGISCI |o--o| KULLANICI : "hesabı"
     HASTANE ||--o{ KULLANICI : "personel hesabı"
+    KAN_TALEBI |o--o{ BAGIS : "karşılanır"
+    KAN_GRUBU ||--o{ STOK_HAREKETI : "giriş/çıkış"
+    BAGIS |o--o| STOK_HAREKETI : "giriş olarak işlenir"
+    HASTANE |o--o{ STOK_HAREKETI : "yapar"
+    KULLANICI |o--o{ STOK_HAREKETI : "girer"
+    KAN_GRUBU ||--o{ STOK_UYARISI : "uyarı"
+    KULLANICI ||--o{ PAROLA_SIFIRLAMA_KODU : "ister"
 
     KAN_GRUBU {
         int Id PK
@@ -31,6 +41,8 @@ erDiagram
         string Cinsiyet
         int Kilo "30-250 (CHECK)"
         string Sehir "81 il listesinden"
+        string AnlikBildirimKanali "ntfy kanalı, boş olabilir"
+        bool SmsIzni
         int KanGrubuId FK
     }
 
@@ -45,6 +57,8 @@ erDiagram
         int Id PK
         int KanGrubuId FK,UK "1-1"
         int UniteSayisi ">= 0 (CHECK)"
+        int KritikEsik ">= 0"
+        int UyariEsigi ">= KritikEsik (CHECK)"
         datetime GuncellemeTarihi
     }
 
@@ -54,7 +68,7 @@ erDiagram
         int KanGrubuId FK
         int UniteSayisi "> 0 (CHECK)"
         string Aciliyet "Normal / Acil"
-        string Durum "Acik / Karsilandi / Iptal"
+        string Durum "Acik / Karsilandi / Iptal; hastane+grup başına tek Acik (UK, filtreli)"
         string Aciklama "en fazla 300"
         datetime OlusturmaTarihi
         datetime KapanisTarihi "Durum<>Acik ise dolu (CHECK)"
@@ -64,6 +78,7 @@ erDiagram
         int Id PK
         int BagisciId FK
         int HastaneId FK
+        int KanTalebiId FK "gönüllü bağışta boş"
         datetime BagisTarihi
         int UniteSayisi "> 0 (CHECK)"
     }
@@ -77,6 +92,10 @@ erDiagram
         bool Okundu
         string Yanit "Beklemede / Kabul / Red"
         datetime YanitTarihi "Yanit<>Beklemede ise dolu (CHECK)"
+        string DisKanalDurumu "Yok / Kuyrukta / Gonderildi / Basarisiz"
+        int DisKanalDeneme
+        string DisKanalHata "boş olabilir"
+        datetime DisKanalTarihi "boş olabilir"
     }
 
     KULLANICI {
@@ -90,6 +109,54 @@ erDiagram
         datetime SonGirisTarihi "boş olabilir"
         int BagisciId FK,UK "Rol=Bagisci ise dolu"
         int HastaneId FK "Rol=Kurum ise dolu"
+    }
+
+    STOK_HAREKETI {
+        int Id PK
+        int KanGrubuId FK
+        string Tur "Giris / Cikis"
+        string Neden "türle uyumlu (CHECK)"
+        int Miktar "> 0 (CHECK)"
+        int OncekiStok ">= 0"
+        int SonrakiStok "= Onceki ± Miktar (CHECK)"
+        string Aciklama "imha/sayımda zorunlu"
+        datetime Tarih
+        int HastaneId FK "boş olabilir"
+        int KullaniciId FK "boş olabilir"
+        int BagisId FK,UK "Neden=Bagis ise dolu"
+    }
+
+    STOK_UYARISI {
+        int Id PK
+        int KanGrubuId FK "grup başına tek açık uyarı (UK, filtreli)"
+        string Seviye "Dusuk / Kritik"
+        int StokDegeri
+        int Esik
+        datetime AcilisTarihi
+        datetime GuncellemeTarihi
+        datetime KapanisTarihi "boşsa açık"
+    }
+
+    TAHMIN_KAYDI {
+        int Id PK
+        datetime Tarih
+        string Kaynak "Istatistik / YapayZeka / YapayZekaDuzeltildi"
+        string Model "boş olabilir"
+        string Istem "modele gönderilen"
+        string HamCikti "doğrulamadan önce"
+        string DogrulamaNotlari
+        string SonucJson
+        int SureMilisaniye ">= 0 (CHECK)"
+    }
+
+    PAROLA_SIFIRLAMA_KODU {
+        int Id PK
+        int KullaniciId FK "kullanıcı başına tek açık kod (UK, filtreli)"
+        string KodHash "kodun kendisi saklanmaz"
+        datetime OlusturmaTarihi
+        datetime SonKullanmaTarihi "> Olusturma (CHECK)"
+        int DenemeSayisi ">= 0"
+        datetime KapanisTarihi "boşsa açık"
     }
 ```
 
@@ -107,6 +174,10 @@ erDiagram
 | **Bagis** | Bağışçının yaptığı her bağışın kaydı (bağış geçmişi). |
 | **Bildirim** | Talebin uygun bağışçıya iletilmesi ve bağışçının yanıtı. |
 | **Kullanici** | Sisteme giriş yapan hesap (Hafta 5). Rolüne göre bir bağışçıya ya da hastaneye bağlıdır. |
+| **StokHareketi** | Stoğun her giriş/çıkışı; önceki ve sonraki stokla, silinmez (Hafta 11). Bağış da "Bağış" nedenli giriş olarak işlenir. |
+| **StokUyarisi** | Stok eşiğin altına inince açılan, üstüne çıkınca kapanan uyarı (Hafta 11). |
+| **TahminKaydi** | Her tahmin çalıştırmasının günlüğü: istem, ham çıktı, doğrulama notları (Hafta 10). Diğer tablolara bağlı değildir. |
+| **ParolaSifirlamaKodu** | "Parolamı unuttum" ile e-postaya gönderilen tek kullanımlık kodun hash'i (v1.1.0). |
 
 ## İlişkiler
 
@@ -121,6 +192,12 @@ erDiagram
 | Bagisci – Kullanici | **1-1** (isteğe bağlı) | Cascade | Her bağışçının en fazla bir hesabı olur (`BagisciId` benzersiz). Örnek veri bağışçılarının hesabı yoktur. |
 | Hastane – Kullanici | **1-N** | Restrict | Bir hastanenin birden çok personel hesabı olabilir. |
 | Bagisci – KanTalebi | **N-N** | Cascade | **Bildirim** ara tablosuyla çözülür. `(BagisciId, KanTalebiId)` benzersizdir. |
+| KanTalebi – Bagis | **1-N** (isteğe bağlı) | Restrict | Talebe yanıt olarak yapılan bağış talebe bağlanır; gönüllü bağışta boş. Aynı bağışçı aynı talep için iki bağış alamaz. |
+| KanGrubu – StokHareketi | **1-N** | Restrict | Hareketler denetim kaydıdır; bağlı kayıtların silinmesini engeller. |
+| Bagis – StokHareketi | **1-1** (isteğe bağlı) | Restrict | Her bağış tek bir giriş hareketi oluşturur (`BagisId` benzersiz). |
+| Hastane / Kullanici – StokHareketi | **1-N** (isteğe bağlı) | Restrict | Hareketi yapan kurum ve personel; oturumdan alınır. |
+| KanGrubu – StokUyarisi | **1-N** | Restrict | Bir grubun geçmişte çok uyarısı olabilir, aynı anda yalnızca biri açık. |
+| Kullanici – ParolaSifirlamaKodu | **1-N** | Cascade | Hesap silinirse kodları da silinir; aynı anda yalnızca bir açık kod. |
 
 ## Hafta 4'te yapılan model düzeltmeleri
 
