@@ -13,6 +13,7 @@ namespace KanBagis.Web.Controllers;
 /// Hareketi yapan kullanıcı ve hastane OTURUMDAN alınır; formdan gelen bir kimlik bilgisi kullanılmaz.
 /// </summary>
 [Authorize(Roles = Roller.Kurum)]
+[OnayliKurum]   // v1.4.0: onaysız kurum talep açamaz, stok/tahmin/istatistik göremez
 public class StokController(IStokService stok) : Controller
 {
     public async Task<IActionResult> Index() => View(await stok.OzetGetirAsync());

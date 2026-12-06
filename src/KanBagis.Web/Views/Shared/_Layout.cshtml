@@ -48,6 +48,15 @@
                                 <a class="nav-link @Aktif("BagisciPanel")" aria-current="@Gecerli("BagisciPanel")" asp-controller="BagisciPanel" asp-action="Index">Panelim</a>
                             </li>
                         }
+                        @if (User.IsInRole(Roller.Yonetici))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Aktif("Yonetici")" aria-current="@Gecerli("Yonetici")" asp-controller="Yonetici" asp-action="Index">
+                                    Kurum onayları
+                                    @await Component.InvokeAsync("BekleyenKurumRozeti")
+                                </a>
+                            </li>
+                        }
                         @if (User.IsInRole(Roller.Kurum))
                         {
                             <li class="nav-item">

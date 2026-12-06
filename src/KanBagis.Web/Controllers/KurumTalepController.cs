@@ -14,6 +14,7 @@ namespace KanBagis.Web.Controllers;
 /// oturumdan okunur ve iş katmanı her işlemde talebin bu hastaneye ait olduğunu kontrol eder.
 /// </summary>
 [Authorize(Roles = Roller.Kurum)]
+[OnayliKurum]   // v1.4.0: onaysız kurum talep açamaz, stok/tahmin/istatistik göremez
 public class KurumTalepController(ITalepService talepler, ITanimService tanimlar) : Controller
 {
     private int? OturumdakiHastaneId => User.SayiGetir(KullaniciClaimleri.HastaneId);

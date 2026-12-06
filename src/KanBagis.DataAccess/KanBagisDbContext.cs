@@ -38,5 +38,6 @@ public class KanBagisDbContext(DbContextOptions<KanBagisDbContext> options) : Db
         configurationBuilder.Properties<StokDurumu>().HaveConversion<string>().HaveMaxLength(10);
         configurationBuilder.Properties<TahminKaynagi>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<KullaniciRolu>().HaveConversion<string>().HaveMaxLength(10);
+        configurationBuilder.Properties<KurumOnayDurumu>().HaveConversion<string>().HaveMaxLength(12);
     }
 }

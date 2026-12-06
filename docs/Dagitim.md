@@ -18,6 +18,15 @@ ASPNETCORE_ENVIRONMENT=Production dotnet KanBagis.Web.dll --urls http://0.0.0.0:
 
 İlk açılışta veritabanı yoksa oluşturulur, varsa bekleyen migration'lar uygulanır (veriler korunur).
 
+**Yönetici hesabı (bir kez):** yeni kurum kayıtlarını onaylayacak hesap web'den açılamaz; sunucuda, uygulamayla aynı ortam
+değişkenleriyle (aynı veritabanı) şu komut çalıştırılır. E-posta ve parola etkileşimli sorulur, parola ekrana yazılmaz:
+
+```bash
+ASPNETCORE_ENVIRONMENT=Production dotnet KanBagis.Web.dll yonetici-ekle
+```
+
+Yönetici yoksa uygulama açılışta uyarı loglar ve yeni kurumlar onay bekler.
+
 ## 2. Ortam değişkenleri
 
 Gizli değerler **asla** `appsettings.json`'a ya da depoya yazılmaz; sunucunun ortam değişkenlerine (systemd `Environment=`,

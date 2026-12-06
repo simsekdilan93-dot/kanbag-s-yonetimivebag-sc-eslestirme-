@@ -21,7 +21,8 @@ dotnet run --project src/KanBagis.Web    # http://localhost:5284  (README → Ku
 | 1 | — | Ana sayfa → **Kan grupları** | Kan grubu uyumluluk tablosu. "0 Rh- herkese verebilir, AB Rh+ herkesten alabilir" kuralı **kodla hesaplanıyor** (Modül A). |
 | 2 | Bağışçı (gizli pencere) | **Kayıt ol** → Deniz Aksoy, A Rh+, **Bingöl**, 64 kg, TC `10000001440` | TC algoritması, 18 yaş, 81 il listesi doğrulaması (Hafta 6). Kayıt bitince **bağışçı paneli**: "Bağış yapabilirsiniz". |
 | 3 | Bağışçı | **Profilimi düzenle** | TC maskeli. Kan grubu ilk bağışa kadar değiştirilebiliyor. Kimlik ve sahiplik oturumdan alınıyor (Hafta 5–6). |
-| 4 | Kurum (normal pencere) | **Kurum kaydı** → Bingöl'de bir hastane | **Kurum paneli**: stok tablosu ve "Bingöl'de uygun bağışçı" sayıları (isimler yok, KVKK). |
+| 4 | Kurum (normal pencere) | **Kurum kaydı** → Bingöl'de bir hastane | **Onay bekliyor** ekranı: talep, stok, istatistik kapalı (v1.4.0). |
+| 4a | Yönetici (ikinci gizli pencere) | Giriş → **Kurum onayları** → **Onayla** | Kuruma e-posta gider. Kurum sayfayı yenileyince — yeniden giriş yapmadan — **kurum paneli**: stok tablosu ve "Bingöl'de uygun bağışçı" sayıları (isimler yok, KVKK). |
 | 5 | Kurum | Adres çubuğuna `/BagisciPanel` yaz | **Erişim engellendi** → rol kontrolü sunucuda yapılıyor (Hafta 5). |
 | 6 | Kurum | **+ Yeni talep** → A Rh+, **1 ünite**, **Acil** | "N uygun bağışçıya bildirim gönderildi". Eşleştirme: uyumlu gruplar + 300 km yarıçap + uygunluk + sıralama (Modül B, Hafta 7). |
 | 7 | Bağışçı | Paneli yenile | Kırmızı **ACİL** kan çağrısı → **Gelebilirim**. |

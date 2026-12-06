@@ -1,0 +1,33 @@
+@model Hastane
+@{
+    ViewData["Title"] = "Kurum paneli";
+    var reddedildi = Model.OnayDurumu == KurumOnayDurumu.Reddedildi;
+}
+
+<h1 class="h3 mb-1">@Model.Ad</h1>
+<p class="text-muted mb-4">@Model.Sehir · @Model.Telefon</p>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="kb-form-kart">
+            @if (reddedildi)
+            {
+                <h2 class="h4">Kurum kaydınız onaylanmadı</h2>
+                <p class="mb-2"><strong>Neden:</strong> @Model.RedNedeni</p>
+                <p class="text-body-secondary mb-0">Bir yanlışlık olduğunu düşünüyorsanız sistem yöneticisiyle iletişime geçin.</p>
+            }
+            else
+            {
+                <h2 class="h4">Kurum kaydınız onay bekliyor</h2>
+                <p>
+                    Bağışçılara yalnızca gerçek sağlık kurumlarından çağrı gitmesi için her yeni kurum kaydı
+                    <strong>yönetici tarafından doğrulanır</strong> (ör. kurum telefonu aranarak).
+                </p>
+                <p class="mb-0 text-body-secondary">
+                    Onaylandığında e-posta alacaksınız. Onaydan sonra kan talebi açabilir, stok takibi, tahmin ve istatistik
+                    sayfalarını kullanabilirsiniz; yeniden giriş yapmanız gerekmez.
+                </p>
+            }
+        </div>
+    </div>
+</div>

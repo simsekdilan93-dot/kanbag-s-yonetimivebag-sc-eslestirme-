@@ -1,18 +1,18 @@
-# Test Sonuç Raporu (Hafta 13'te hazırlandı, güncel: v1.3.0)
+# Test Sonuç Raporu (Hafta 13'te hazırlandı, güncel: v1.4.0)
 
 | | |
 |---|---|
 | Tarih | 26.11.2026 (ilk sürüm) · 06.12.2026 (son çalıştırma) |
 | Komut | `dotnet test` |
-| Sonuç | **372 test, 372 geçti, 0 başarısız, 0 atlandı** (~17 sn) |
+| Sonuç | **404 test, 404 geçti, 0 başarısız, 0 atlandı** (~25 sn) |
 | Araçlar | xUnit 2.9, `WebApplicationFactory` (uçtan uca), bellek içi SQLite (gerçek migration'larla), coverlet (kapsam) |
 
 ## 1. Test piramidi
 
 ```
-            ▲   Uçtan uca (HTTP)        56   %15   gerçek uygulama + gerçek HTTP isteği + çerez + CSRF
-           ▲▲▲  Entegrasyon (veritabanı) 171  %46   servis + depo + gerçek SQLite (migration, kısıtlar, transaction)
-         ▲▲▲▲▲  Birim                   145  %39   saf fonksiyonlar, sahte nesneler (HTTP, LLM, zaman)
+            ▲   Uçtan uca (HTTP)        69   %17   gerçek uygulama + gerçek HTTP isteği + çerez + CSRF
+           ▲▲▲  Entegrasyon (veritabanı) 190  %47   servis + depo + gerçek SQLite (migration, kısıtlar, transaction)
+         ▲▲▲▲▲  Birim                   145  %36   saf fonksiyonlar, sahte nesneler (HTTP, LLM, zaman)
 ```
 
 Sınıflandırma testin gövdesine göre otomatik yapıldı (`tests/araclar/test_piramidi.py`).
@@ -44,8 +44,9 @@ iş kurallarının bir kısmını veritabanı kısıtlarıyla **birlikte** sına
 | DisBildirimGondericiTestleri | | 8 | | 8 |
 | AnahtarVeTercihTestleri | | 3 | | 3 |
 | ParolaSifirlamaTestleri | | 16 | | 16 |
-| YetkilendirmeTestleri | | | 56 | 56 |
-| **Toplam** | **145** | **171** | **56** | **372** |
+| KurumOnayTestleri | | 19 | | 19 |
+| YetkilendirmeTestleri | | | 69 | 69 |
+| **Toplam** | **145** | **190** | **69** | **404** |
 
 ## 2. Kritik akışlar → testler
 
@@ -54,6 +55,7 @@ iş kurallarının bir kısmını veritabanı kısıtlarıyla **birlikte** sına
 | Kayıt, giriş, kilitleme (5 hatalı deneme / 15 dk), parola hash | KimlikServiceTestleri, ParolaHasherTestleri, YetkilendirmeTestleri |
 | Parolamı unuttum (kod hash'i, süre, 5 deneme, tek kullanım, istek sınırı) | ParolaSifirlamaTestleri, YetkilendirmeTestleri |
 | Parolamı değiştir (mevcut parola, kilit, diğer oturumların düşmesi) | KimlikServiceTestleri, YetkilendirmeTestleri |
+| Kurum onayı (onaysız kurumun engellenmesi, yönetici, migration) | KurumOnayTestleri, YetkilendirmeTestleri |
 | Rol ve sahiplik (başka hastanenin talebi, bağışçı sayfaları, CSRF) | YetkilendirmeTestleri |
 | Bağış uygunluğu (yaş, kilo, 90/120 gün) | BagisUygunlukKuraliTestleri, HataRegresyonTestleri |
 | Talep → eşleştirme → bildirim → kabul → bağış → stok → hareket geçmişi → istatistik | `Talep_bildirim_kabul_akisi_uctan_uca` (tek test, 7 adım, 4 modül) |
@@ -131,4 +133,5 @@ Her hafta tüm takım çalıştırılır; önceki haftaların testleri değişti
 | 13 (v0.6.0 → v0.6.1) | 316 → 317 |
 | 14–15 (v0.7.x → v1.0.0) | 337 |
 | Final sonrası (v1.1.0 → v1.2.0) | 358 |
-| v1.3.0 | **372** |
+| v1.3.0 | 372 |
+| v1.4.0 | **404** |

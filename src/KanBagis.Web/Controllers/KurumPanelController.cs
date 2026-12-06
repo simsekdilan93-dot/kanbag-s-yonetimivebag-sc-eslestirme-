@@ -16,6 +16,9 @@ public class KurumPanelController(IPanelService paneller) : Controller
         if (hastaneId is null) return Forbid();
 
         var panel = await paneller.KurumPaneliAsync(hastaneId.Value);
-        return panel is null ? NotFound() : View(panel);
+        if (panel is null) return NotFound();
+
+        // Onaysız kurum stok, bağışçı sayısı ve talep bilgilerini görmez; yalnızca onay durumunu görür.
+        return panel.Hastane.OnayDurumu == KurumOnayDurumu.Onaylandi ? View(panel) : View("OnayBekleniyor", panel.Hastane);
     }
 }

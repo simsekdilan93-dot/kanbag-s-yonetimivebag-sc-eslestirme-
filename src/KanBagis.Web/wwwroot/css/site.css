@@ -155,8 +155,10 @@ h1, .h1, h2, .h2, h3, .h3 { font-weight: 700; letter-spacing: -.01em; }
   border-radius: var(--kb-yaricap);
   box-shadow: var(--kb-golge);
   margin-bottom: 1rem;
+  overflow-y: hidden;   /* yalnızca yatay kaydırma: alt yuvarlamadan doğan 1 px taşma dikey kaydırma çubuğu açmasın */
 }
 .table-responsive > .table { margin-bottom: 0; }
+.nav-pills { --bs-nav-pills-link-active-bg: var(--kb-kirmizi); }
 .table { --bs-table-bg: transparent; }
 .table > thead > tr > th {
   background: #fafafb;

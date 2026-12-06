@@ -39,11 +39,13 @@ public static class OrnekVeri
     // Eşikler kan grubunun kullanım sıklığıyla orantılı: 0 Rh+ ve A Rh+ en çok kullanılan gruplar, eşikleri yüksek;
     // AB Rh- en nadir grup, eşiği düşük. (Tahmin sayfasındaki haftalık ortalamalarla aynı sıralama.)
 
+    private static readonly DateTime OrnekOnayTarihi = new(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc);
+
     public static readonly Hastane[] Hastaneler =
     [
-        new() { Id = 1, Ad = "Örnek Devlet Hastanesi",     Sehir = "Bingöl",     Telefon = "04260000001" },
-        new() { Id = 2, Ad = "Örnek Şehir Hastanesi",      Sehir = "Elazığ",     Telefon = "04240000002" },
-        new() { Id = 3, Ad = "Örnek Üniversite Hastanesi", Sehir = "Diyarbakır", Telefon = "04120000003" },
+        new() { Id = 1, Ad = "Örnek Devlet Hastanesi",     Sehir = "Bingöl",     Telefon = "04260000001", OnayDurumu = KurumOnayDurumu.Onaylandi, OnayTarihi = OrnekOnayTarihi },
+        new() { Id = 2, Ad = "Örnek Şehir Hastanesi",      Sehir = "Elazığ",     Telefon = "04240000002", OnayDurumu = KurumOnayDurumu.Onaylandi, OnayTarihi = OrnekOnayTarihi },
+        new() { Id = 3, Ad = "Örnek Üniversite Hastanesi", Sehir = "Diyarbakır", Telefon = "04120000003", OnayDurumu = KurumOnayDurumu.Onaylandi, OnayTarihi = OrnekOnayTarihi },
     ];
 
     public static readonly Bagisci[] Bagiscilar =

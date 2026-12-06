@@ -128,6 +128,14 @@ if (tersVekil) app.UseForwardedHeaders();
 // Uygulama açılırken bekleyen migration'lar uygulanır; veritabanı yoksa oluşturulur.
 await DependencyInjection.VeritabaniniHazirlaAsync(app.Services);
 
+// Yönetici hesabı web'den açılamaz; sunucuda komutla açılır (parola ekrana yazılmadan sorulur, diske/loga yazılmaz):
+//   dotnet run --project src/KanBagis.Web -- yonetici-ekle      (yayımlanmış sürümde: dotnet KanBagis.Web.dll yonetici-ekle)
+if (args.Contains(YoneticiKomutu.Ad))
+{
+    Environment.ExitCode = await YoneticiKomutu.CalistirAsync(app.Services);
+    return;
+}
+
 // Hangi harici servislerin açık olduğu loglanır (anahtarların KENDİSİ asla loglanmaz).
 {
     var log = app.Services.GetRequiredService<ILogger<Program>>();
@@ -146,6 +154,11 @@ await DependencyInjection.VeritabaniniHazirlaAsync(app.Services);
         : $"SMTP tanımlı değil — e-postalar klasöre yazılır: {ep.Klasor}");
     log.LogInformation("Yapay zekâ tahmini: {Durum}",
         yz.Kullanilabilir ? $"açık ({yz.Model})" : "kapalı (ANTHROPIC_API_KEY yok) — istatistiksel tahmin kullanılır");
+
+    using var kapsam = app.Services.CreateScope();
+    var onay = kapsam.ServiceProvider.GetRequiredService<KanBagis.Business.Yonetim.IKurumOnayService>();
+    if (!args.Contains(YoneticiKomutu.Ad) && !await onay.YoneticiVarMiAsync())
+        log.LogWarning("Yönetici hesabı yok: yeni kurum kayıtları onaylanamaz. Açmak için: dotnet run --project src/KanBagis.Web -- {Komut}", YoneticiKomutu.Ad);
 }
 
 // Configure the HTTP request pipeline.

@@ -24,7 +24,7 @@ Rol: **Herkes** · **Bağışçı** · **Kurum**. Kimlik (bağışçı/hastane n
 | GET/POST | `/Hesap/Giris` | Herkes | Giriş. 5 hatalı denemede 15 dk kilit. `returnUrl` yalnızca site içi adres olabilir |
 | POST | `/Hesap/Cikis` | Giriş yapmış | Oturumu kapatır |
 | GET/POST | `/Hesap/KayitBagisci` | Herkes | Bağışçı kaydı (TC algoritması, 18 yaş, il listesi) |
-| GET/POST | `/Hesap/KayitKurum` | Herkes | Kurum (hastane) kaydı |
+| GET/POST | `/Hesap/KayitKurum` | Herkes | Kurum (hastane) kaydı; kurum **beklemede** başlar (v1.4.0) |
 | GET | `/Hesap/ErisimEngellendi` | Herkes | Rol yetmediğinde gösterilir |
 | GET/POST | `/Hesap/ParolamiUnuttum` | Herkes | E-posta girilir; hesap varsa 6 haneli kod gönderilir. Hesap olsa da olmasa da **aynı** mesaj; aynı hesaba 60 sn'de bir kod |
 | GET/POST | `/Hesap/ParolaDegistir` | Giriş yapmış (her rol) | Mevcut parola + yeni parola. Yanlış mevcut parola giriş sayacına eklenir (5'te kilit + çıkış); başarılı olunca bu oturum yenilenir, diğer oturumlar düşer |
@@ -70,3 +70,16 @@ Rol: **Herkes** · **Bağışçı** · **Kurum**. Kimlik (bağışçı/hastane n
 | ntfy | `POST {TemelAdres}` (JSON) | Telefona anlık bildirim | [Harici-API.md](Harici-API.md) |
 | Twilio | `POST /2010-04-01/Accounts/{Sid}/Messages.json` | SMS | [Harici-API.md](Harici-API.md) |
 | Anthropic | Messages API (resmî C# SDK) | Talep/stok tahmini | [Yapay-Zeka-Bileseni.md](Yapay-Zeka-Bileseni.md) |
+
+## Yönetici (v1.4.0)
+
+Tümü `[Authorize(Roles = Yonetici)]`; POST'lar CSRF belirteci ister. Yönetici hesabı web'den açılamaz (`yonetici-ekle` komutu).
+
+| Yöntem | Adres | Açıklama |
+|---|---|---|
+| GET | `/Yonetici?durum=Beklemede\|Onaylandi\|Reddedildi\|tumu` | Kurum listesi (varsayılan: bekleyenler), telefon ve hesap e-postaları |
+| POST | `/Yonetici/Onayla/{id}` | Bekleyen ya da reddedilmiş kurumu onaylar, kuruma e-posta gider |
+| POST | `/Yonetici/Reddet/{id}` | `neden` zorunlu (≤ 300 karakter); yalnızca bekleyen kurum. Kuruma e-posta gider, neden panelde gösterilir |
+
+**Onaylı kurum filtresi (`[OnayliKurum]`):** `/KurumTalep/*`, `/Stok/*`, `/Tahmin/*`, `/Istatistik/*` onaysız kurumu `/KurumPanel`'e yönlendirir
+(onay durumu her istekte veritabanından okunur). `/KurumPanel` onaysız kuruma yalnızca onay durumunu gösterir.

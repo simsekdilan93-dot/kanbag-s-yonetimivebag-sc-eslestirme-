@@ -1,5 +1,6 @@
 using KanBagis.Business.Tahmin;
 using KanBagis.Entities;
+using KanBagis.Web.Guvenlik;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,6 +11,7 @@ namespace KanBagis.Web.Controllers;
 /// tahmin toplu stok verisine dayanır, bağışçıların kişisel bilgisi kullanılmaz.
 /// </summary>
 [Authorize(Roles = Roller.Kurum)]
+[OnayliKurum]   // v1.4.0: onaysız kurum talep açamaz, stok/tahmin/istatistik göremez
 public class TahminController(ITahminService tahminler) : Controller
 {
     public async Task<IActionResult> Index()

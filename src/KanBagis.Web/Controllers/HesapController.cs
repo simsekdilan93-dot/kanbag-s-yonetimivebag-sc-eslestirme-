@@ -188,6 +188,7 @@ public class HesapController(IKimlikService kimlik, ITanimService tanimlar, IPar
         }
 
         await OturumAcAsync(sonuc.Kullanici!);
+        TempData["Mesaj"] = "Kaydınız alındı. Kurumunuz yönetici tarafından doğrulandıktan sonra kan talebi açabilirsiniz; onaylanınca e-posta alacaksınız.";
         return PaneleYonlendir(KullaniciRolu.Kurum);
     }
 
@@ -214,6 +215,7 @@ public class HesapController(IKimlikService kimlik, ITanimService tanimlar, IPar
         {
             KullaniciRolu.Bagisci => RedirectToAction("Index", "BagisciPanel"),
             KullaniciRolu.Kurum => RedirectToAction("Index", "KurumPanel"),
+            KullaniciRolu.Yonetici => RedirectToAction("Index", "Yonetici"),
             _ => RedirectToAction("Index", "Home"),
         };
     }

@@ -11,6 +11,7 @@ namespace KanBagis.Web.Controllers;
 /// "Yalnızca hastanem" süzgecinde hastane, formdan değil OTURUMDAN alınır.
 /// </summary>
 [Authorize(Roles = Roller.Kurum)]
+[OnayliKurum]   // v1.4.0: onaysız kurum talep açamaz, stok/tahmin/istatistik göremez
 public class IstatistikController(IIstatistikService istatistik) : Controller
 {
     public async Task<IActionResult> Index(int gun = 90, bool hastanem = false, bool sentetik = false)

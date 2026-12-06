@@ -121,3 +121,17 @@ Parola yenilenince hesabın giriş kilidi açılır (kodu e-postadan alan kişi 
 
 Bedeli: oturum açık her istekte kullanıcı tablosundan birincil anahtarla tek satır okunur (SQLite'ta mikro saniyeler).
 
+## 11. Kurum onayı ve yönetici rolü (v1.4.0)
+
+| Tehdit | Önlem |
+|---|---|
+| Biri kendini hastane diye kaydedip bağışçılara sahte acil çağrı göndermesi, bağışçıların adını/telefonunu görmesi | Yeni kurum **beklemede** başlar; yönetici doğrulayıp onaylamadan talep açamaz (`[OnayliKurum]` filtresi; talep, stok, tahmin, istatistik) |
+| Onaysız kurumun stok ve "ildeki uygun bağışçı" sayılarını görmesi | Onaysız kurumun panelinde yalnızca onay durumu gösterilir |
+| Onayın çerezde tutulup bayatlaması / onayı geri alınan kurumun eski çerezle devam etmesi | Onay durumu çerezde değil, **her istekte veritabanından** okunur |
+| Web'den yönetici hesabı açılması | Yönetici yalnızca sunucuda `yonetici-ekle` komutuyla açılır; komut etkileşimli terminal ister, parola ekrana yazılmaz, dosyaya/loga yazılmaz. Veritabanı kısıtı: yönetici hastaneye ya da bağışçıya bağlanamaz |
+| Kurumun kendi kaydını onaylaması | `/Yonetici/*` yalnızca Yönetici rolü; test edildi |
+| Sahte ret / onay isteği (CSRF) | Anti-forgery belirteci |
+
+Bilinçli sınırlar: onaylı bir kurumun onayı bu ekrandan geri alınmaz (açık talepleri ve bağış kayıtları var; gerekirse veritabanından
+yapılır). Doğrulamanın kendisi (kurumu telefonla aramak) insan işidir; sistem yalnızca kararı kaydeder ve uygular.
+

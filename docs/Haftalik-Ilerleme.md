@@ -19,3 +19,4 @@ Her haftanın kodu git geçmişinde, sürümler etiket (tag) olarak durur: [Sür
 - [x] **Final sonrası (v1.1.0):** Parolamı unuttum: e-postaya gelen tek kullanımlık 6 haneli kodla parola yenileme (hash'li saklama, 15 dk geçerlilik, 5 deneme, istek sınırı), SMTP / Gmail desteği ([Guvenlik-Notu.md](Guvenlik-Notu.md) §9)
 - [x] **Final sonrası (v1.2.0):** Arayüz yenileme: renk teması, yapışkan menü, ana sayfa tanıtım bölümü, giriş/kayıt kartları; erişilebilirlik denetimi yeniden 0 ihlal ([Erisilebilirlik.md](Erisilebilirlik.md))
 - [x] **Final sonrası (v1.3.0):** Parolamı değiştir: giriş yapmış kullanıcı mevcut parolasıyla parolasını değiştirir; parola değişince diğer cihazlardaki oturumlar kapanır ([Guvenlik-Notu.md](Guvenlik-Notu.md) §10)
+- [x] **Final sonrası (v1.4.0):** Kurum onayı ve yönetici rolü: yeni kurumlar yönetici onayına kadar talep açamaz; yönetici hesabı sunucuda komutla açılır ([Guvenlik-Notu.md](Guvenlik-Notu.md) §11)

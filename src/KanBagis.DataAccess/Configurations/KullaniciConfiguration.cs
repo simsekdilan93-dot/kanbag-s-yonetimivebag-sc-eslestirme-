@@ -13,7 +13,8 @@ public class KullaniciConfiguration : IEntityTypeConfiguration<Kullanici>
             // Rol ile bağlı kayıt tutarlı olmalı: bağışçı hesabı hastaneye, kurum hesabı bağışçıya bağlanamaz.
             t.HasCheckConstraint("CK_Kullanici_Rol_Baglantisi",
                 "(Rol = 'Bagisci' AND BagisciId IS NOT NULL AND HastaneId IS NULL) OR " +
-                "(Rol = 'Kurum' AND HastaneId IS NOT NULL AND BagisciId IS NULL)");
+                "(Rol = 'Kurum' AND HastaneId IS NOT NULL AND BagisciId IS NULL) OR " +
+                "(Rol = 'Yonetici' AND HastaneId IS NULL AND BagisciId IS NULL)");
             t.HasCheckConstraint("CK_Kullanici_BasarisizGiris", "BasarisizGirisSayisi >= 0");
         });
 

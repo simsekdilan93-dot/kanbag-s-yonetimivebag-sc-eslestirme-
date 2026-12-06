@@ -10,6 +10,22 @@ Her sürüm git'te aynı adla etiketlenir (`git tag v0.1.0`).
 
 ---
 
+## [1.4.0] — 2026-12-06 · Kurum onayı ve yönetici rolü
+
+### Eklendi
+- **Kurum onayı:** kayıt formu herkese açık olduğu için biri kendini hastane diye kaydedip bağışçılara sahte acil çağrı gönderebiliyordu. Yeni kurum kayıtları artık **beklemede** başlar; yönetici onaylayana kadar talep açamaz, stok takibi, tahmin ve istatistik sayfalarına giremez, panelinde stok ve bağışçı sayılarını görmez. Onay durumu her istekte veritabanından okunur: onaylanan kurum yeniden giriş yapmadan kullanmaya başlar.
+- **Yönetici rolü ve "Kurum onayları" sayfası** (`/Yonetici`): bekleyen / onaylı / reddedilen / tüm kurumlar, telefon ve hesap e-postaları; **Onayla** ve gerekçeli **Reddet**. Karar kuruma e-postayla bildirilir; reddedilen kurum nedeni panelinde görür. Menüde bekleyen kurum sayısı rozeti.
+- **Yönetici hesabı komutla açılır:** `dotnet run --project src/KanBagis.Web -- yonetici-ekle` (parola ekrana yazılmadan iki kez sorulur, hiçbir dosyaya yazılmaz). Web'den yönetici hesabı açılamaz. Yönetici yoksa açılışta uyarı loglanır.
+- Veritabanı: `Hastaneler.OnayDurumu`, `OnayTarihi`, `RedNedeni` (CHECK: reddin nedeni zorunlu, onay tarihi durumla tutarlı); `Kullanicilar` rol kısıtına `Yonetici` eklendi. **Migration bu sürümden önce kaydolmuş kurumları onaylı sayar** (çalışan kurumlar kesintiye uğramaz).
+
+### Değişti
+- Tablo kutularında yalnızca yatay kaydırma (1 px yuvarlama taşmasının açtığı dikey kaydırma çubuğu giderildi).
+
+### Testler
+- 32 yeni test (migration'ın eski kurumları onaylı sayması, veritabanı kısıtları, yönetici hesabı, onaysız kurumun 4 sayfaya ve POST ile talebe erişememesi, kurumun kendini onaylayamaması, CSRF, süzme); toplam 404 test geçiyor. Erişilebilirlik denetimi yeni sayfalarda 0 ihlal.
+
+---
+
 ## [1.3.0] — 2026-12-06 · Parolamı değiştir
 
 ### Eklendi

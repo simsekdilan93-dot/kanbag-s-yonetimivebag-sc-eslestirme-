@@ -1,7 +1,7 @@
 namespace KanBagis.Entities;
 
 /// <summary>
-/// Sisteme giriş yapan hesap. Rolüne göre ya bir bağışçıya ya da bir hastaneye (kurum) bağlıdır.
+/// Sisteme giriş yapan hesap. Rolüne göre ya bir bağışçıya ya da bir hastaneye (kurum) bağlıdır; yönetici hiçbirine bağlı değildir.
 /// Parola asla düz metin saklanmaz; yalnızca tuzlu hash'i tutulur.
 /// </summary>
 public class Kullanici : IEntity

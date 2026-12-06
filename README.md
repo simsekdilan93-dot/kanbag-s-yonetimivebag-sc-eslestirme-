@@ -5,7 +5,7 @@ Hastane bir kan grubu için talep açtığında sistem **kan grubu uyumlu, bağ�
 bağışçıları bulur, onlara bildirim gönderir; bağışçı "Gelebilirim" der, bağış kaydedilince stok artar ve talep kapanır.
 
 > Bingöl Üniversitesi · Bilgisayar Programcılığı · Bilgisayar Uygulamaları I — Proje P08 · Dilan Şimşek
-> **Sürüm:** v1.3.0 · [Sürüm notları](CHANGELOG.md) · [Haftalık ilerleme](docs/Haftalik-Ilerleme.md)
+> **Sürüm:** v1.4.0 · [Sürüm notları](CHANGELOG.md) · [Haftalık ilerleme](docs/Haftalik-Ilerleme.md)
 
 ## İçindekiler
 
@@ -25,7 +25,8 @@ bağışçıları bulur, onlara bildirim gönderir; bağışçı "Gelebilirim" d
 |---|---|
 | **Herkes (hesap)** | Kayıt, giriş, **parolamı unuttum**: e-postaya gelen 6 haneli kodla parola yenileme; giriş yaptıktan sonra **parolamı değiştir** (mevcut parola sorulur) |
 | **Bağışçı** | Kayıt (TC algoritması, 81 il), profil; bağışa uygun mu (yaş 18–65, kilo ≥ 50, son bağıştan 90/120 gün) ve ne zaman uygun olacağı; gelen kan çağrılarına "Gelebilirim / Gelemem"; hastaneye yol mesafesi ve tarifi; isteğe bağlı telefona anlık bildirim / SMS |
-| **Kurum (hastane)** | Kan talebi açma (normal / acil) → uygun bağışçılara otomatik bildirim; kabul edenleri görme, bağışı kaydetme; **stok takibi** (giriş/çıkış, kritik eşik uyarısı); **stok tahmini** (istatistik + yapay zekâ); **istatistik panosu** (grafikler, CSV) |
+| **Kurum (hastane)** | Kayıttan sonra **yönetici onayı**; onaylanınca: kan talebi açma (normal / acil) → uygun bağışçılara otomatik bildirim; kabul edenleri görme, bağışı kaydetme; **stok takibi** (giriş/çıkış, kritik eşik uyarısı); **stok tahmini** (istatistik + yapay zekâ); **istatistik panosu** (grafikler, CSV) |
+| **Yönetici** | **Kurum onayları:** yeni kurum kayıtlarını doğrulayıp onaylama / gerekçeyle reddetme (hesap yalnızca sunucuda `yonetici-ekle` komutuyla açılır) |
 | **Herkes** | Kan grubu uyumluluk tablosu ("kim kime kan verebilir") |
 
 ## Kurulum
@@ -67,7 +68,12 @@ Sıfırdan başlamak için uygulamayı durdurup `src/KanBagis.Web/kanbagis.db` d
 
 ## Kullanım
 
-1. **Kurum** hesabı açın (*Kayıt ol → Kurum olarak kayıt ol*), il olarak örneğin Bingöl seçin.
+0. **Yönetici** hesabı açın (bir kez; parola gizli sorulur):
+   ```bash
+   dotnet run --project src/KanBagis.Web -- yonetici-ekle
+   ```
+1. **Kurum** hesabı açın (*Kayıt ol → Kurum olarak kayıt ol*), il olarak örneğin Bingöl seçin. Kurum **onay bekliyor** ekranını görür;
+   başka bir pencerede yönetici olarak giriş yapıp *Kurum onayları → Onayla* deyin.
 2. *Kurum paneli → + Yeni talep*: kan grubu, ünite, aciliyet. Sistem kaç bağışçıya bildirim gittiğini söyler.
 3. Başka bir tarayıcı penceresinde (gizli pencere) **bağışçı** hesabı açın; aynı il ve uyumlu kan grubu.
    Denemek için algoritmaya uyan TC örnekleri: `10000001440`, `10000002744`, `10000003116` (yalnızca yerel deneme veritabanında kullanın).

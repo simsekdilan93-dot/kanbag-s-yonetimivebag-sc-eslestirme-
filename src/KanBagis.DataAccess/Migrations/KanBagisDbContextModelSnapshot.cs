@@ -465,6 +465,18 @@ namespace KanBagis.DataAccess.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("OnayDurumu")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("OnayTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RedNedeni")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Sehir")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -477,16 +489,25 @@ namespace KanBagis.DataAccess.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OnayDurumu");
+
                     b.HasIndex("Ad", "Sehir")
                         .IsUnique();
 
-                    b.ToTable("Hastaneler", (string)null);
+                    b.ToTable("Hastaneler", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Hastane_OnayTarihi", "(OnayDurumu = 'Beklemede') = (OnayTarihi IS NULL)");
+
+                            t.HasCheckConstraint("CK_Hastane_RedNedeni", "OnayDurumu <> 'Reddedildi' OR (RedNedeni IS NOT NULL AND length(trim(RedNedeni)) > 0)");
+                        });
 
                     b.HasData(
                         new
                         {
                             Id = 1,
                             Ad = "Örnek Devlet Hastanesi",
+                            OnayDurumu = "Onaylandi",
+                            OnayTarihi = new DateTime(2026, 10, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Sehir = "Bingöl",
                             Telefon = "04260000001"
                         },
@@ -494,6 +515,8 @@ namespace KanBagis.DataAccess.Migrations
                         {
                             Id = 2,
                             Ad = "Örnek Şehir Hastanesi",
+                            OnayDurumu = "Onaylandi",
+                            OnayTarihi = new DateTime(2026, 10, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Sehir = "Elazığ",
                             Telefon = "04240000002"
                         },
@@ -501,6 +524,8 @@ namespace KanBagis.DataAccess.Migrations
                         {
                             Id = 3,
                             Ad = "Örnek Üniversite Hastanesi",
+                            OnayDurumu = "Onaylandi",
+                            OnayTarihi = new DateTime(2026, 10, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Sehir = "Diyarbakır",
                             Telefon = "04120000003"
                         });
@@ -846,7 +871,7 @@ namespace KanBagis.DataAccess.Migrations
                         {
                             t.HasCheckConstraint("CK_Kullanici_BasarisizGiris", "BasarisizGirisSayisi >= 0");
 
-                            t.HasCheckConstraint("CK_Kullanici_Rol_Baglantisi", "(Rol = 'Bagisci' AND BagisciId IS NOT NULL AND HastaneId IS NULL) OR (Rol = 'Kurum' AND HastaneId IS NOT NULL AND BagisciId IS NULL)");
+                            t.HasCheckConstraint("CK_Kullanici_Rol_Baglantisi", "(Rol = 'Bagisci' AND BagisciId IS NOT NULL AND HastaneId IS NULL) OR (Rol = 'Kurum' AND HastaneId IS NOT NULL AND BagisciId IS NULL) OR (Rol = 'Yonetici' AND HastaneId IS NULL AND BagisciId IS NULL)");
                         });
                 });
 

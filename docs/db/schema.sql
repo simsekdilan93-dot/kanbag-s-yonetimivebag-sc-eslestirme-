@@ -1001,3 +1001,99 @@ VALUES ('20261128102810_ParolaSifirlamaKodlari', '10.0.13');
 
 COMMIT;
 
+BEGIN TRANSACTION;
+ALTER TABLE "Hastaneler" ADD "OnayDurumu" TEXT NOT NULL DEFAULT 'Onaylandi';
+
+ALTER TABLE "Hastaneler" ADD "OnayTarihi" TEXT NULL;
+
+ALTER TABLE "Hastaneler" ADD "RedNedeni" TEXT NULL;
+
+UPDATE Hastaneler SET OnayDurumu = 'Onaylandi', OnayTarihi = strftime('%Y-%m-%d %H:%M:%S', 'now') WHERE OnayTarihi IS NULL;
+
+UPDATE "Hastaneler" SET "OnayDurumu" = 'Onaylandi', "OnayTarihi" = '2026-10-01 00:00:00', "RedNedeni" = NULL
+WHERE "Id" = 1;
+SELECT changes();
+
+
+UPDATE "Hastaneler" SET "OnayDurumu" = 'Onaylandi', "OnayTarihi" = '2026-10-01 00:00:00', "RedNedeni" = NULL
+WHERE "Id" = 2;
+SELECT changes();
+
+
+UPDATE "Hastaneler" SET "OnayDurumu" = 'Onaylandi', "OnayTarihi" = '2026-10-01 00:00:00', "RedNedeni" = NULL
+WHERE "Id" = 3;
+SELECT changes();
+
+
+CREATE INDEX "IX_Hastaneler_OnayDurumu" ON "Hastaneler" ("OnayDurumu");
+
+CREATE TABLE "ef_temp_Kullanicilar" (
+    "Id" INTEGER NOT NULL CONSTRAINT "PK_Kullanicilar" PRIMARY KEY AUTOINCREMENT,
+    "BagisciId" INTEGER NULL,
+    "BasarisizGirisSayisi" INTEGER NOT NULL,
+    "Eposta" TEXT NOT NULL,
+    "HastaneId" INTEGER NULL,
+    "KilitBitisTarihi" TEXT NULL,
+    "OlusturmaTarihi" TEXT NOT NULL,
+    "ParolaHash" TEXT NOT NULL,
+    "Rol" TEXT NOT NULL,
+    "SonGirisTarihi" TEXT NULL,
+    CONSTRAINT "CK_Kullanici_BasarisizGiris" CHECK (BasarisizGirisSayisi >= 0),
+    CONSTRAINT "CK_Kullanici_Rol_Baglantisi" CHECK ((Rol = 'Bagisci' AND BagisciId IS NOT NULL AND HastaneId IS NULL) OR (Rol = 'Kurum' AND HastaneId IS NOT NULL AND BagisciId IS NULL) OR (Rol = 'Yonetici' AND HastaneId IS NULL AND BagisciId IS NULL)),
+    CONSTRAINT "FK_Kullanicilar_Bagiscilar_BagisciId" FOREIGN KEY ("BagisciId") REFERENCES "Bagiscilar" ("Id") ON DELETE CASCADE,
+    CONSTRAINT "FK_Kullanicilar_Hastaneler_HastaneId" FOREIGN KEY ("HastaneId") REFERENCES "Hastaneler" ("Id") ON DELETE RESTRICT
+);
+
+INSERT INTO "ef_temp_Kullanicilar" ("Id", "BagisciId", "BasarisizGirisSayisi", "Eposta", "HastaneId", "KilitBitisTarihi", "OlusturmaTarihi", "ParolaHash", "Rol", "SonGirisTarihi")
+SELECT "Id", "BagisciId", "BasarisizGirisSayisi", "Eposta", "HastaneId", "KilitBitisTarihi", "OlusturmaTarihi", "ParolaHash", "Rol", "SonGirisTarihi"
+FROM "Kullanicilar";
+
+CREATE TABLE "ef_temp_Hastaneler" (
+    "Id" INTEGER NOT NULL CONSTRAINT "PK_Hastaneler" PRIMARY KEY AUTOINCREMENT,
+    "Ad" TEXT NOT NULL,
+    "OnayDurumu" TEXT NOT NULL,
+    "OnayTarihi" TEXT NULL,
+    "RedNedeni" TEXT NULL,
+    "Sehir" TEXT NOT NULL,
+    "Telefon" TEXT NOT NULL,
+    CONSTRAINT "CK_Hastane_OnayTarihi" CHECK ((OnayDurumu = 'Beklemede') = (OnayTarihi IS NULL)),
+    CONSTRAINT "CK_Hastane_RedNedeni" CHECK (OnayDurumu <> 'Reddedildi' OR (RedNedeni IS NOT NULL AND length(trim(RedNedeni)) > 0))
+);
+
+INSERT INTO "ef_temp_Hastaneler" ("Id", "Ad", "OnayDurumu", "OnayTarihi", "RedNedeni", "Sehir", "Telefon")
+SELECT "Id", "Ad", "OnayDurumu", "OnayTarihi", "RedNedeni", "Sehir", "Telefon"
+FROM "Hastaneler";
+
+COMMIT;
+
+PRAGMA foreign_keys = 0;
+
+BEGIN TRANSACTION;
+DROP TABLE "Kullanicilar";
+
+ALTER TABLE "ef_temp_Kullanicilar" RENAME TO "Kullanicilar";
+
+DROP TABLE "Hastaneler";
+
+ALTER TABLE "ef_temp_Hastaneler" RENAME TO "Hastaneler";
+
+COMMIT;
+
+PRAGMA foreign_keys = 1;
+
+BEGIN TRANSACTION;
+CREATE UNIQUE INDEX "IX_Kullanicilar_BagisciId" ON "Kullanicilar" ("BagisciId");
+
+CREATE UNIQUE INDEX "IX_Kullanicilar_Eposta" ON "Kullanicilar" ("Eposta");
+
+CREATE INDEX "IX_Kullanicilar_HastaneId" ON "Kullanicilar" ("HastaneId");
+
+CREATE UNIQUE INDEX "IX_Hastaneler_Ad_Sehir" ON "Hastaneler" ("Ad", "Sehir");
+
+CREATE INDEX "IX_Hastaneler_OnayDurumu" ON "Hastaneler" ("OnayDurumu");
+
+COMMIT;
+
+INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261206093236_KurumOnayi', '10.0.13');
+

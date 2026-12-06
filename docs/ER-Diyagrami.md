@@ -1,6 +1,6 @@
 # ER Diyagramı
 
-Güncel şema (v1.2.0): **11 tablo**. Hafta 4'teki ilk 8 tabloya sonradan eklenenler: stok hareketleri ve uyarıları (Hafta 11),
+Güncel şema (v1.4.0): **11 tablo**. Hafta 4'teki ilk 8 tabloya sonradan eklenenler: stok hareketleri ve uyarıları (Hafta 11),
 tahmin kayıtları (Hafta 10), parola sıfırlama kodları (v1.1.0). Tam SQL: [db/schema.sql](db/schema.sql).
 
 ```mermaid
@@ -51,6 +51,9 @@ erDiagram
         string Ad
         string Sehir
         string Telefon
+        string OnayDurumu "Beklemede / Onaylandi / Reddedildi (v1.4.0)"
+        datetime OnayTarihi "Beklemede değilse dolu (CHECK)"
+        string RedNedeni "Reddedildi ise zorunlu (CHECK)"
     }
 
     KAN_STOK {
@@ -102,13 +105,13 @@ erDiagram
         int Id PK
         string Eposta UK
         string ParolaHash "PBKDF2 + tuz"
-        string Rol "Bagisci / Kurum"
+        string Rol "Bagisci / Kurum / Yonetici (v1.4.0)"
         int BasarisizGirisSayisi
         datetime KilitBitisTarihi "boş olabilir"
         datetime OlusturmaTarihi
         datetime SonGirisTarihi "boş olabilir"
         int BagisciId FK,UK "Rol=Bagisci ise dolu"
-        int HastaneId FK "Rol=Kurum ise dolu"
+        int HastaneId FK "Rol=Kurum ise dolu; Yonetici: ikisi de boş"
     }
 
     STOK_HAREKETI {
@@ -173,7 +176,7 @@ erDiagram
 | **KanTalebi** | Hastanenin belirli bir kan grubu için açtığı talep. |
 | **Bagis** | Bağışçının yaptığı her bağışın kaydı (bağış geçmişi). |
 | **Bildirim** | Talebin uygun bağışçıya iletilmesi ve bağışçının yanıtı. |
-| **Kullanici** | Sisteme giriş yapan hesap (Hafta 5). Rolüne göre bir bağışçıya ya da hastaneye bağlıdır. |
+| **Kullanici** | Sisteme giriş yapan hesap (Hafta 5). Rolüne göre bir bağışçıya ya da hastaneye bağlıdır; yönetici (v1.4.0) hiçbirine bağlı değildir. |
 | **StokHareketi** | Stoğun her giriş/çıkışı; önceki ve sonraki stokla, silinmez (Hafta 11). Bağış da "Bağış" nedenli giriş olarak işlenir. |
 | **StokUyarisi** | Stok eşiğin altına inince açılan, üstüne çıkınca kapanan uyarı (Hafta 11). |
 | **TahminKaydi** | Her tahmin çalıştırmasının günlüğü: istem, ham çıktı, doğrulama notları (Hafta 10). Diğer tablolara bağlı değildir. |

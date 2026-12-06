@@ -343,6 +343,162 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
         Assert.Equal(HttpStatusCode.Redirect, (await acikOturum.GetAsync("/KurumPanel")).StatusCode);
     }
 
+    // ---------------- v1.4.0: Kurum onayı ----------------
+
+    private async Task<string> YoneticiOlusturAsync()
+    {
+        var eposta = $"yonetici{Interlocked.Increment(ref _sayac)}@ornek.com";
+        using var scope = _uygulama.Services.CreateScope();
+        var sonuc = await scope.ServiceProvider.GetRequiredService<KanBagis.Business.Yonetim.IKurumOnayService>().YoneticiEkleAsync(eposta, Parola);
+        Assert.True(sonuc.Basarili, sonuc.Hata);
+        return eposta;
+    }
+
+    private int HastaneIdsi(string eposta)
+    {
+        using var scope = _uygulama.Services.CreateScope();
+        return scope.ServiceProvider.GetRequiredService<KanBagis.DataAccess.KanBagisDbContext>().Kullanicilar.Single(k => k.Eposta == eposta).HastaneId!.Value;
+    }
+
+    [Theory]
+    [InlineData("/KurumTalep/Yeni")]
+    [InlineData("/Stok")]
+    [InlineData("/Tahmin")]
+    [InlineData("/Istatistik")]
+    public async Task Onaysiz_kurum_talep_stok_tahmin_istatistik_sayfalarina_giremez(string adres)
+    {
+        var kurum = await GirisYapmisIstemciAsync(await KurumOlusturAsync(onayli: false));
+
+        var yanit = await kurum.GetAsync(adres);
+
+        Assert.Equal(HttpStatusCode.Redirect, yanit.StatusCode);
+        Assert.Equal("/KurumPanel", yanit.Headers.Location!.ToString());
+    }
+
+    [Fact]
+    public async Task Onaysiz_kurum_post_ile_de_talep_acamaz()
+    {
+        var eposta = await KurumOlusturAsync(onayli: false);
+        var kurum = await GirisYapmisIstemciAsync(eposta);
+        var token = await TokenAlAsync(kurum, "/KurumPanel");   // form sayfası kapalı; belirteç panelden (çıkış formu)
+
+        var yanit = await kurum.PostAsync("/KurumTalep/Yeni", Form(token, ("KanGrubuId", "1"), ("UniteSayisi", "2"), ("Aciliyet", "Acil")));
+
+        Assert.Equal(HttpStatusCode.Redirect, yanit.StatusCode);
+        Assert.Equal("/KurumPanel", yanit.Headers.Location!.ToString());
+        using var scope = _uygulama.Services.CreateScope();
+        var id = HastaneIdsi(eposta);
+        Assert.False(scope.ServiceProvider.GetRequiredService<KanBagis.DataAccess.KanBagisDbContext>().KanTalepleri.Any(t => t.HastaneId == id));
+    }
+
+    [Fact]
+    public async Task Onaysiz_kurum_panelde_yalnizca_onay_durumunu_gorur()
+    {
+        var kurum = await GirisYapmisIstemciAsync(await KurumOlusturAsync(onayli: false));
+
+        var html = await kurum.GetStringAsync("/KurumPanel");
+
+        Assert.Contains("Kurum kaydınız onay bekliyor", html);
+        Assert.DoesNotContain("Kan grubu durumu", html);       // stok ve bağışçı sayıları gösterilmez
+        Assert.DoesNotContain("href=\"/KurumTalep/Yeni\"", html);
+    }
+
+    [Fact]
+    public async Task Yonetici_onaylayinca_kurum_yeniden_giris_yapmadan_talep_acabilir()
+    {
+        var kurumEposta = await KurumOlusturAsync(onayli: false);
+        var kurum = await GirisYapmisIstemciAsync(kurumEposta);
+        Assert.Equal(HttpStatusCode.Redirect, (await kurum.GetAsync("/KurumTalep/Yeni")).StatusCode);
+
+        var yonetici = await GirisYapmisIstemciAsync(await YoneticiOlusturAsync());
+        var liste = await yonetici.GetStringAsync("/Yonetici");
+        Assert.Contains(kurumEposta, liste);
+        var yanit = await yonetici.PostAsync($"/Yonetici/Onayla/{HastaneIdsi(kurumEposta)}", Form(await TokenAlAsync(yonetici, "/Yonetici")));
+        Assert.Equal(HttpStatusCode.Redirect, yanit.StatusCode);
+        Assert.Contains("onaylandı", await yonetici.GetStringAsync("/Yonetici"));
+
+        Assert.Equal(HttpStatusCode.OK, (await kurum.GetAsync("/KurumTalep/Yeni")).StatusCode);
+        Assert.Contains(_uygulama.Eposta.Gonderilenler, g => g.Alici == kurumEposta && g.Konu.Contains("onaylandı"));
+    }
+
+    [Fact]
+    public async Task Yonetici_nedensiz_reddedemez_nedenle_reddedince_kurum_nedeni_gorur()
+    {
+        var kurumEposta = await KurumOlusturAsync(onayli: false);
+        var id = HastaneIdsi(kurumEposta);
+        var yonetici = await GirisYapmisIstemciAsync(await YoneticiOlusturAsync());
+
+        await yonetici.PostAsync($"/Yonetici/Reddet/{id}", Form(await TokenAlAsync(yonetici, "/Yonetici"), ("neden", " ")));
+        Assert.Contains("Ret nedeni yazın", await yonetici.GetStringAsync("/Yonetici"));
+
+        await yonetici.PostAsync($"/Yonetici/Reddet/{id}", Form(await TokenAlAsync(yonetici, "/Yonetici"), ("neden", "Kurum doğrulanamadı")));
+        var panel = await (await GirisYapmisIstemciAsync(kurumEposta)).GetStringAsync("/KurumPanel");
+        Assert.Contains("Kurum kaydınız onaylanmadı", panel);
+        Assert.Contains("Kurum doğrulanamadı", panel);
+    }
+
+    [Fact]
+    public async Task Yonetici_girisi_kurum_onaylari_sayfasina_gider_ve_menude_baglanti_var()
+    {
+        var yonetici = YeniIstemci();
+        var yanit = await GirisFormuGonderAsync(yonetici, await YoneticiOlusturAsync(), Parola);
+
+        Assert.Equal("/Yonetici", yanit.Headers.Location!.ToString());
+        Assert.Contains("href=\"/Yonetici\"", await yonetici.GetStringAsync("/Yonetici"));
+    }
+
+    [Fact]
+    public async Task Yonetici_sayfasina_kurum_ve_bagisci_giremez_girissiz_giriseYonlenir()
+    {
+        Assert.Contains("/Hesap/Giris", (await YeniIstemci().GetAsync("/Yonetici")).Headers.Location!.ToString());
+        foreach (var istemci in new[] { await GirisYapmisIstemciAsync(await KurumOlusturAsync()), await GirisYapmisIstemciAsync(await BagisciOlusturAsync()) })
+        {
+            var yanit = await istemci.GetAsync("/Yonetici");
+            Assert.Contains("/Hesap/ErisimEngellendi", yanit.Headers.Location!.ToString());
+        }
+    }
+
+    [Fact]
+    public async Task Kurum_kendi_kaydini_onaylayamaz()
+    {
+        var eposta = await KurumOlusturAsync(onayli: false);
+        var kurum = await GirisYapmisIstemciAsync(eposta);
+
+        var yanit = await kurum.PostAsync($"/Yonetici/Onayla/{HastaneIdsi(eposta)}", Form(await TokenAlAsync(kurum, "/KurumPanel")));
+
+        Assert.Contains("/Hesap/ErisimEngellendi", yanit.Headers.Location!.ToString());
+        using var scope = _uygulama.Services.CreateScope();
+        Assert.False(await scope.ServiceProvider.GetRequiredService<KanBagis.Business.Yonetim.IKurumOnayService>().OnayliMiAsync(HastaneIdsi(eposta)));
+    }
+
+    [Fact]
+    public async Task Yonetici_listesi_duruma_gore_suzulur()
+    {
+        var bekleyen = await KurumOlusturAsync(onayli: false);
+        var onayli = await KurumOlusturAsync();
+        var yonetici = await GirisYapmisIstemciAsync(await YoneticiOlusturAsync());
+
+        var varsayilan = await yonetici.GetStringAsync("/Yonetici");
+        Assert.Contains(bekleyen, varsayilan);
+        Assert.DoesNotContain(onayli, varsayilan);
+        Assert.DoesNotContain(bekleyen, await yonetici.GetStringAsync("/Yonetici?durum=Onaylandi"));
+        Assert.Contains(onayli, await yonetici.GetStringAsync("/Yonetici?durum=Onaylandi"));
+        var tumu = await yonetici.GetStringAsync("/Yonetici?durum=tumu");
+        Assert.Contains(bekleyen, tumu);
+        Assert.Contains(onayli, tumu);
+    }
+
+    [Fact]
+    public async Task Onay_islemi_csrf_belirteci_olmadan_reddedilir()
+    {
+        var eposta = await KurumOlusturAsync(onayli: false);
+        var yonetici = await GirisYapmisIstemciAsync(await YoneticiOlusturAsync());
+
+        var yanit = await yonetici.PostAsync($"/Yonetici/Onayla/{HastaneIdsi(eposta)}", new FormUrlEncodedContent(new Dictionary<string, string>()));
+
+        Assert.Equal(HttpStatusCode.BadRequest, yanit.StatusCode);
+    }
+
     // ---------------- Hafta 14: dağıtım ve kullanılabilirlik ----------------
 
     [Fact]
@@ -877,7 +1033,8 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
         return eposta;
     }
 
-    private async Task<string> KurumOlusturAsync(string il = "Bingöl")
+    /// <summary>Kurum hesabı açar; varsayılan olarak yönetici onayı da verilir (v1.4.0'dan önceki testler onaylı kurum varsayar).</summary>
+    private async Task<string> KurumOlusturAsync(string il = "Bingöl", bool onayli = true)
     {
         var no = Interlocked.Increment(ref _sayac);
         var eposta = $"kurum{no}@ornek.com";
@@ -885,6 +1042,9 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
         var sonuc = await scope.ServiceProvider.GetRequiredService<IKimlikService>().KurumKaydetAsync(
             new KurumKayitIstegi(eposta, Parola, $"Test Hastanesi {no}", il, "04260000000"));
         Assert.True(sonuc.Basarili, sonuc.Hata);
+        if (onayli)
+            Assert.True((await scope.ServiceProvider.GetRequiredService<KanBagis.Business.Yonetim.IKurumOnayService>()
+                .OnaylaAsync(sonuc.Kullanici!.HastaneId!.Value)).Basarili);
         return eposta;
     }
 
