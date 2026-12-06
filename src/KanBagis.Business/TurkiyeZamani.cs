@@ -23,13 +23,15 @@ public static class TurkiyeZamani
         return null;
     }
 
-    /// <summary>UTC anı Türkiye'deki takvim gününe çevirir.</summary>
-    public static DateOnly Tarih(DateTime utc)
+    /// <summary>UTC anı Türkiye saatine çevirir.</summary>
+    public static DateTime Yerel(DateTime utc)
     {
         var u = DateTime.SpecifyKind(utc, DateTimeKind.Utc);
-        var yerel = Dilim is null ? u + SabitFark : TimeZoneInfo.ConvertTimeFromUtc(u, Dilim);
-        return DateOnly.FromDateTime(yerel);
+        return Dilim is null ? u + SabitFark : TimeZoneInfo.ConvertTimeFromUtc(u, Dilim);
     }
+
+    /// <summary>UTC anı Türkiye'deki takvim gününe çevirir.</summary>
+    public static DateOnly Tarih(DateTime utc) => DateOnly.FromDateTime(Yerel(utc));
 
     public static DateOnly Bugun(TimeProvider zaman) => Tarih(zaman.GetUtcNow().UtcDateTime);
 }

@@ -10,6 +10,21 @@ Her sürüm git'te aynı adla etiketlenir (`git tag v0.1.0`).
 
 ---
 
+## [1.3.0] — 2026-12-06 · Parolamı değiştir
+
+### Eklendi
+- **Parolamı değiştir:** giriş yapmış kullanıcı üst menüdeki anahtar düğmesiyle (`/Hesap/ParolaDegistir`) mevcut parolasını ve yeni parolasını girerek parolasını değiştirir.
+- Güvenlik: mevcut parola sorulur; yanlış denemeler giriş sayacına eklenir, 5 yanlışta hesap 15 dakika kilitlenir ve oturum kapanır; yeni parola kurallara uymalı ve eskisiyle aynı olamaz; CSRF korumalı.
+- **Parola değişince diğer oturumlar kapanır:** oturum çerezine parolanın hash'inden türetilmiş bir damga yazılır ve her istekte kontrol edilir. Parola değiştirilince ya da e-posta koduyla yenilenince diğer cihazlardaki oturumlar düşer, değiştirilen cihazda oturum açık kalır.
+
+### Düzeltildi
+- `HesapController` sınıfındaki `[AllowAnonymous]` kaldırıldı: aksiyon düzeyindeki `[Authorize]` özniteliğini geçersiz kılıyordu (derleyici uyarısı ASP0026). Testle kanıtlandı: sayfa girişsiz açılmıyor.
+
+### Testler
+- 14 yeni test (8 servis, 6 uçtan uca); toplam 372 test geçiyor. Erişilebilirlik denetimi yeni sayfada 0 ihlal.
+
+---
+
 ## [1.2.0] — 2026-12-03 · Yeni arayüz
 
 ### Değişti

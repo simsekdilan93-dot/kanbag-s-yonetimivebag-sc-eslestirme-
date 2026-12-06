@@ -11,7 +11,8 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace KanBagis.Web.Controllers;
 
-[AllowAnonymous]
+// Sınıfta [AllowAnonymous] YOK: varsa aksiyondaki [Authorize]'ı ezer (ASP0026) ve "Parolamı değiştir" girişsiz açılırdı.
+// Genel bir yetki politikası olmadığı için giriş, kayıt ve parola yenileme aksiyonları zaten herkese açıktır.
 public class HesapController(IKimlikService kimlik, ITanimService tanimlar, IParolaSifirlamaService parolaSifirlama) : Controller
 {
     // ---------------- GİRİŞ ----------------
@@ -91,6 +92,40 @@ public class HesapController(IKimlikService kimlik, ITanimService tanimlar, IPar
 
         TempData["Mesaj"] = "Parolanız yenilendi. Yeni parolanızla giriş yapabilirsiniz.";
         return RedirectToAction(nameof(Giris));
+    }
+
+    // ---------------- PAROLAMI DEĞİŞTİR (giriş yapmış kullanıcı) ----------------
+
+    [Authorize]
+    [HttpGet]
+    public IActionResult ParolaDegistir() => View(new ParolaDegistirViewModel());
+
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> ParolaDegistir(ParolaDegistirViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+
+        var kullaniciId = User.SayiGetir(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value;
+        var sonuc = await kimlik.ParolaDegistirAsync(kullaniciId, model.MevcutParola, model.YeniParola);
+
+        if (sonuc.Durum == ParolaDegistirmeDurumu.HesapKilitli)
+        {
+            // Hesap kilitlendi: oturum da kapatılır, kilit süresi bitince yeniden giriş yapılır.
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            TempData["Mesaj"] = sonuc.Mesaj;
+            return RedirectToAction(nameof(Giris));
+        }
+        if (sonuc.Durum != ParolaDegistirmeDurumu.Basarili)
+        {
+            ModelState.AddModelError(sonuc.Durum == ParolaDegistirmeDurumu.ParolaGecersiz ? nameof(model.YeniParola) : nameof(model.MevcutParola), sonuc.Mesaj!);
+            return View(model);
+        }
+
+        // Yeni parola damgasıyla yeni çerez: bu oturum açık kalır, diğer cihazlardaki oturumlar düşer.
+        await OturumAcAsync(sonuc.Kullanici!);
+        TempData["Mesaj"] = "Parolanız değiştirildi. Diğer cihazlardaki oturumlarınız kapatıldı.";
+        return PaneleYonlendir(sonuc.Kullanici!.Rol);
     }
 
     // ---------------- ÇIKIŞ ----------------

@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using KanBagis.Business.Bagiscilar;
 using KanBagis.Business.Guvenlik;
 using KanBagis.Business.Tanimlar;
@@ -11,6 +13,12 @@ public interface IKimlikService
     Task<KayitSonucu> BagisciKaydetAsync(BagisciKayitIstegi istek);
     Task<KayitSonucu> KurumKaydetAsync(KurumKayitIstegi istek);
     Task<GirisSonucu> GirisYapAsync(string eposta, string parola);
+
+    /// <summary>Giriş yapmış kullanıcının parolasını, mevcut parolasını doğrulayarak değiştirir.</summary>
+    Task<ParolaDegistirmeSonucu> ParolaDegistirAsync(int kullaniciId, string mevcutParola, string yeniParola);
+
+    /// <summary>Oturum çerezindeki parola damgası hâlâ geçerli mi? (Parola değişince eski oturumlar düşer.)</summary>
+    Task<bool> OturumGecerliMiAsync(int kullaniciId, string? parolaDamgasi);
 }
 
 public sealed class KimlikService(
@@ -149,6 +157,60 @@ public sealed class KimlikService(
 
         return new GirisSonucu(GirisDurumu.Basarili, kullanici);
     }
+
+    public async Task<ParolaDegistirmeSonucu> ParolaDegistirAsync(int kullaniciId, string mevcutParola, string yeniParola)
+    {
+        var kullanici = await kullanicilar.IdIleGetirAsync(kullaniciId);
+        if (kullanici is null)
+            return new ParolaDegistirmeSonucu(ParolaDegistirmeDurumu.MevcutParolaHatali, "Mevcut parola hatalı.");
+
+        var simdi = Simdi();
+        if (kullanici.KilitBitisTarihi > simdi)
+            return Kilitli(kullanici);
+
+        // Mevcut parola sorulur: açık unutulmuş bir oturumu ele geçiren kişi parolayı değiştirip hesabı alamasın.
+        // Yanlış denemeler giriş sayacına eklenir; oturum üzerinden de parola tahmin edilemez.
+        if (!hasher.Dogrula(mevcutParola ?? "", kullanici.ParolaHash))
+        {
+            kullanici.BasarisizGirisSayisi++;
+            if (kullanici.BasarisizGirisSayisi >= MaksimumHataliDeneme)
+            {
+                kullanici.KilitBitisTarihi = simdi + KilitSuresi;
+                kullanici.BasarisizGirisSayisi = 0;
+                await kullanicilar.GuncelleAsync(kullanici);
+                return Kilitli(kullanici);
+            }
+            await kullanicilar.GuncelleAsync(kullanici);
+            return new ParolaDegistirmeSonucu(ParolaDegistirmeDurumu.MevcutParolaHatali, "Mevcut parola hatalı.");
+        }
+
+        if (ParolaKuralHatasi(yeniParola) is { } parolaHatasi)
+            return new ParolaDegistirmeSonucu(ParolaDegistirmeDurumu.ParolaGecersiz, parolaHatasi);
+        if (hasher.Dogrula(yeniParola, kullanici.ParolaHash))
+            return new ParolaDegistirmeSonucu(ParolaDegistirmeDurumu.ParolaGecersiz, "Yeni parola mevcut parolayla aynı olamaz.");
+
+        kullanici.ParolaHash = hasher.Hashle(yeniParola);
+        kullanici.BasarisizGirisSayisi = 0;
+        await kullanicilar.GuncelleAsync(kullanici);
+        return new ParolaDegistirmeSonucu(ParolaDegistirmeDurumu.Basarili, Kullanici: kullanici);
+    }
+
+    public async Task<bool> OturumGecerliMiAsync(int kullaniciId, string? parolaDamgasi)
+    {
+        var kullanici = await kullanicilar.IdIleGetirAsync(kullaniciId);
+        return kullanici is not null && parolaDamgasi == ParolaDamgasi(kullanici.ParolaHash);
+    }
+
+    /// <summary>
+    /// Parola hash'inden türetilen kısa damga; oturum çerezine yazılır. Parola değişince (değiştirme ya da e-postayla
+    /// yenileme) damga da değişir ve diğer cihazlardaki eski oturumlar geçersiz olur. Hash'in kendisi çereze konmaz.
+    /// </summary>
+    public static string ParolaDamgasi(string parolaHash) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(parolaHash)))[..16];
+
+    private static ParolaDegistirmeSonucu Kilitli(Kullanici k) =>
+        new(ParolaDegistirmeDurumu.HesapKilitli,
+            $"Çok sayıda hatalı deneme yapıldı. Hesap {TurkiyeZamani.Yerel(k.KilitBitisTarihi!.Value):HH:mm} saatine kadar kilitli.");
 
     /// <summary>Parola kuralı iş katmanında da denetlenir; yalnızca formdaki doğrulamaya güvenilmez.</summary>
     public static string? ParolaKuralHatasi(string parola)

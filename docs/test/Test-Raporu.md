@@ -1,18 +1,18 @@
-# Test Sonuç Raporu (Hafta 13'te hazırlandı, güncel: v1.2.0)
+# Test Sonuç Raporu (Hafta 13'te hazırlandı, güncel: v1.3.0)
 
 | | |
 |---|---|
 | Tarih | 26.11.2026 (ilk sürüm) · 06.12.2026 (son çalıştırma) |
 | Komut | `dotnet test` |
-| Sonuç | **358 test, 358 geçti, 0 başarısız, 0 atlandı** (~15 sn) |
+| Sonuç | **372 test, 372 geçti, 0 başarısız, 0 atlandı** (~17 sn) |
 | Araçlar | xUnit 2.9, `WebApplicationFactory` (uçtan uca), bellek içi SQLite (gerçek migration'larla), coverlet (kapsam) |
 
 ## 1. Test piramidi
 
 ```
-            ▲   Uçtan uca (HTTP)        50   %14   gerçek uygulama + gerçek HTTP isteği + çerez + CSRF
-           ▲▲▲  Entegrasyon (veritabanı) 163  %46   servis + depo + gerçek SQLite (migration, kısıtlar, transaction)
-         ▲▲▲▲▲  Birim                   145  %40   saf fonksiyonlar, sahte nesneler (HTTP, LLM, zaman)
+            ▲   Uçtan uca (HTTP)        56   %15   gerçek uygulama + gerçek HTTP isteği + çerez + CSRF
+           ▲▲▲  Entegrasyon (veritabanı) 171  %46   servis + depo + gerçek SQLite (migration, kısıtlar, transaction)
+         ▲▲▲▲▲  Birim                   145  %39   saf fonksiyonlar, sahte nesneler (HTTP, LLM, zaman)
 ```
 
 Sınıflandırma testin gövdesine göre otomatik yapıldı (`tests/araclar/test_piramidi.py`).
@@ -36,7 +36,7 @@ iş kurallarının bir kısmını veritabanı kısıtlarıyla **birlikte** sına
 | BildirimServiceTestleri | | 6 | | 6 |
 | EslestirmeServiceTestleri | | 5 | | 5 |
 | TalepServiceTestleri | | 13 | | 13 |
-| KimlikServiceTestleri | | 21 | | 21 |
+| KimlikServiceTestleri | | 29 | | 29 |
 | CrudTestleri | | 7 | | 7 |
 | KisitTestleri | | 11 | | 11 |
 | EntegrasyonTestleri | | 8 | | 8 |
@@ -44,8 +44,8 @@ iş kurallarının bir kısmını veritabanı kısıtlarıyla **birlikte** sına
 | DisBildirimGondericiTestleri | | 8 | | 8 |
 | AnahtarVeTercihTestleri | | 3 | | 3 |
 | ParolaSifirlamaTestleri | | 16 | | 16 |
-| YetkilendirmeTestleri | | | 50 | 50 |
-| **Toplam** | **145** | **163** | **50** | **358** |
+| YetkilendirmeTestleri | | | 56 | 56 |
+| **Toplam** | **145** | **171** | **56** | **372** |
 
 ## 2. Kritik akışlar → testler
 
@@ -53,6 +53,7 @@ iş kurallarının bir kısmını veritabanı kısıtlarıyla **birlikte** sına
 |---|---|
 | Kayıt, giriş, kilitleme (5 hatalı deneme / 15 dk), parola hash | KimlikServiceTestleri, ParolaHasherTestleri, YetkilendirmeTestleri |
 | Parolamı unuttum (kod hash'i, süre, 5 deneme, tek kullanım, istek sınırı) | ParolaSifirlamaTestleri, YetkilendirmeTestleri |
+| Parolamı değiştir (mevcut parola, kilit, diğer oturumların düşmesi) | KimlikServiceTestleri, YetkilendirmeTestleri |
 | Rol ve sahiplik (başka hastanenin talebi, bağışçı sayfaları, CSRF) | YetkilendirmeTestleri |
 | Bağış uygunluğu (yaş, kilo, 90/120 gün) | BagisUygunlukKuraliTestleri, HataRegresyonTestleri |
 | Talep → eşleştirme → bildirim → kabul → bağış → stok → hareket geçmişi → istatistik | `Talep_bildirim_kabul_akisi_uctan_uca` (tek test, 7 adım, 4 modül) |
@@ -129,4 +130,5 @@ Her hafta tüm takım çalıştırılır; önceki haftaların testleri değişti
 | 12 (v0.5.0) | 295 |
 | 13 (v0.6.0 → v0.6.1) | 316 → 317 |
 | 14–15 (v0.7.x → v1.0.0) | 337 |
-| Final sonrası (v1.1.0 → v1.2.0) | **358** |
+| Final sonrası (v1.1.0 → v1.2.0) | 358 |
+| v1.3.0 | **372** |

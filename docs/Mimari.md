@@ -1,6 +1,6 @@
 # Mimari
 
-Proje **katmanlı mimari** (sunum / iş / veri) ile kuruludur. Bu belge v1.2.0 itibarıyla günceldir.
+Proje **katmanlı mimari** (sunum / iş / veri) ile kuruludur. Bu belge v1.3.0 itibarıyla günceldir.
 
 ```mermaid
 flowchart TD
@@ -40,7 +40,7 @@ flowchart TD
 
 | Modül | Web | Business | DataAccess | Belge |
 |---|---|---|---|---|
-| Kimlik ve yetki | `HesapController` | `KimlikService`, `ParolaHasher` | `KullaniciRepository` | [Güvenlik notu](Guvenlik-Notu.md) |
+| Kimlik ve yetki (parolamı değiştir: v1.3.0) | `HesapController` | `KimlikService`, `ParolaHasher` | `KullaniciRepository` | [Güvenlik notu](Guvenlik-Notu.md) |
 | Parolamı unuttum (v1.1.0) | `HesapController` (`ParolamiUnuttum`, `ParolaYenile`) | `ParolaSifirlamaService`, `SmtpEpostaGonderici` (SMTP yoksa .eml klasörü) | `ParolaSifirlamaRepository` | [Güvenlik notu §9](Guvenlik-Notu.md) |
 | Bağışçı ve kan grubu | `BagisciPanelController`, `KanGrubuController` | `BagisciService`, `BagisUygunlukKurali`, `KanGrubuUyumlulugu` | `BagisciRepository` | [modül](moduller/Bagisci-ve-Kan-Grubu-Modulu.md) |
 | Talep ve eşleştirme | `KurumTalepController`, `KurumPanelController` | `TalepService`, `EslestirmeService`, `BildirimService`, `AciliyetKurallari` | `KanTalebiRepository`, `BildirimRepository`, `BagisRepository` | [modül](moduller/Talep-ve-Eslestirme-Modulu.md) |

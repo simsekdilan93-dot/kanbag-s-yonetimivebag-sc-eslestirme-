@@ -18,3 +18,4 @@ Her haftanın kodu git geçmişinde, sürümler etiket (tag) olarak durur: [Sür
 - [x] **Hafta 15:** Final entegrasyon ve savunma hazırlığı: 16 adımlı uçtan uca senaryo doğrulaması (provada bulunan H15-01 düzeltildi), final sürüm, final teknik özet, sunum ve demo (`v1.0.0`, [Final-Savunma.md](Final-Savunma.md))
 - [x] **Final sonrası (v1.1.0):** Parolamı unuttum: e-postaya gelen tek kullanımlık 6 haneli kodla parola yenileme (hash'li saklama, 15 dk geçerlilik, 5 deneme, istek sınırı), SMTP / Gmail desteği ([Guvenlik-Notu.md](Guvenlik-Notu.md) §9)
 - [x] **Final sonrası (v1.2.0):** Arayüz yenileme: renk teması, yapışkan menü, ana sayfa tanıtım bölümü, giriş/kayıt kartları; erişilebilirlik denetimi yeniden 0 ihlal ([Erisilebilirlik.md](Erisilebilirlik.md))
+- [x] **Final sonrası (v1.3.0):** Parolamı değiştir: giriş yapmış kullanıcı mevcut parolasıyla parolasını değiştirir; parola değişince diğer cihazlardaki oturumlar kapanır ([Guvenlik-Notu.md](Guvenlik-Notu.md) §10)

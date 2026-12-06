@@ -1,0 +1,44 @@
+@model ParolaDegistirViewModel
+@{
+    ViewData["Title"] = "Parolamı değiştir";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+        <div class="kb-form-kart">
+        <h1 class="h3 mb-2">Parolamı değiştir</h1>
+        <p class="text-body-secondary">Güvenliğiniz için önce mevcut parolanızı girin. Parola değişince diğer cihazlardaki oturumlarınız kapanır.</p>
+
+        <form asp-action="ParolaDegistir" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            @* Parola yöneticileri hangi hesabın parolası olduğunu bilsin diye (görünmez). *@
+            <input type="text" name="kullanici" value="@User.Identity?.Name" autocomplete="username" class="d-none" aria-hidden="true" tabindex="-1" readonly />
+            <div class="mb-3">
+                <label asp-for="MevcutParola" class="form-label"></label>
+                <input asp-for="MevcutParola" class="form-control" autocomplete="current-password" autofocus />
+                <span asp-validation-for="MevcutParola" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="YeniParola" class="form-label"></label>
+                <input asp-for="YeniParola" class="form-control" autocomplete="new-password" aria-describedby="parolaKurali" />
+                <div id="parolaKurali" class="form-text">En az 8 karakter, en az bir harf ve bir rakam.</div>
+                <span asp-validation-for="YeniParola" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="YeniParolaTekrar" class="form-label"></label>
+                <input asp-for="YeniParolaTekrar" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="YeniParolaTekrar" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-danger w-100">Parolayı değiştir</button>
+        </form>
+
+        <p class="mt-4 small mb-0">
+            Mevcut parolanızı hatırlamıyor musunuz? Çıkış yapıp girişteki <strong>Parolamı unuttum</strong> bağlantısını kullanın.
+        </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

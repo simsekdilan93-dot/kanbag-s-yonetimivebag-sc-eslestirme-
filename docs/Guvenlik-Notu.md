@@ -109,3 +109,15 @@ Saklanan biçim: `PBKDF2-SHA256$600000$<tuz>$<hash>`. İterasyon sayısı kayıt
 
 Parola yenilenince hesabın giriş kilidi açılır (kodu e-postadan alan kişi hesabın sahibi olduğunu kanıtlamıştır).
 
+## 10. Parolamı değiştir (v1.3.0)
+
+| Tehdit | Önlem |
+|---|---|
+| Açık unutulmuş oturumu ele geçiren kişinin parolayı değiştirip hesabı alması | Mevcut parola sorulur |
+| Bu form üzerinden mevcut parolanın tahmin edilmesi | Yanlış denemeler giriş sayacına eklenir; 5 yanlışta hesap 15 dk kilitlenir ve oturum kapatılır |
+| Parola değiştikten sonra çalınmış/eski oturumların açık kalması | Çereze parola hash'inden türetilen 16 karakterlik **parola damgası** yazılır (hash'in kendisi değil); her istekte veritabanıyla karşılaştırılır, uyuşmazsa oturum düşer. E-posta koduyla yenilemede de geçerlidir |
+| Başka sitenin kullanıcı adına parola değiştirmesi (CSRF) | Anti-forgery belirteci zorunlu |
+| Girişsiz erişim | `[Authorize]`; denetim sırasında sınıftaki `[AllowAnonymous]` özniteliğinin bunu ezdiği fark edilip kaldırıldı (ASP0026) |
+
+Bedeli: oturum açık her istekte kullanıcı tablosundan birincil anahtarla tek satır okunur (SQLite'ta mikro saniyeler).
+

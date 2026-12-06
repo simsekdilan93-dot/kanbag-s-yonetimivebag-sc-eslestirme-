@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using KanBagis.Business.Kimlik;
 using KanBagis.Entities;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
@@ -13,6 +14,7 @@ public static class KullaniciClaimleri
 {
     public const string BagisciId = "kanbagis:bagisciId";
     public const string HastaneId = "kanbagis:hastaneId";
+    public const string ParolaDamgasi = "kanbagis:parolaDamgasi";
 
     public static ClaimsPrincipal Olustur(Kullanici kullanici)
     {
@@ -21,6 +23,7 @@ public static class KullaniciClaimleri
             new(ClaimTypes.NameIdentifier, kullanici.Id.ToString()),
             new(ClaimTypes.Name, kullanici.Eposta),
             new(ClaimTypes.Role, kullanici.Rol.ToString()),
+            new(ParolaDamgasi, KimlikService.ParolaDamgasi(kullanici.ParolaHash)),
         };
 
         if (kullanici.BagisciId is { } bagisciId)

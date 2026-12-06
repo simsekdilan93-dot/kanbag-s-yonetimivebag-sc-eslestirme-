@@ -31,3 +31,7 @@ public record KayitSonucu(bool Basarili, string? Hata, Kullanici? Kullanici)
 public enum GirisDurumu { Basarili, HataliBilgi, HesapKilitli }
 
 public record GirisSonucu(GirisDurumu Durum, Kullanici? Kullanici = null, DateTime? KilitBitisTarihi = null);
+
+public enum ParolaDegistirmeDurumu { Basarili, MevcutParolaHatali, HesapKilitli, ParolaGecersiz }
+
+public record ParolaDegistirmeSonucu(ParolaDegistirmeDurumu Durum, string? Mesaj = null, Kullanici? Kullanici = null);

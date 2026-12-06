@@ -5,7 +5,7 @@ Hastane bir kan grubu için talep açtığında sistem **kan grubu uyumlu, bağ�
 bağışçıları bulur, onlara bildirim gönderir; bağışçı "Gelebilirim" der, bağış kaydedilince stok artar ve talep kapanır.
 
 > Bingöl Üniversitesi · Bilgisayar Programcılığı · Bilgisayar Uygulamaları I — Proje P08 · Dilan Şimşek
-> **Sürüm:** v1.2.0 · [Sürüm notları](CHANGELOG.md) · [Haftalık ilerleme](docs/Haftalik-Ilerleme.md)
+> **Sürüm:** v1.3.0 · [Sürüm notları](CHANGELOG.md) · [Haftalık ilerleme](docs/Haftalik-Ilerleme.md)
 
 ## İçindekiler
 
@@ -23,7 +23,7 @@ bağışçıları bulur, onlara bildirim gönderir; bağışçı "Gelebilirim" d
 
 | Kullanıcı | Yapabilecekleri |
 |---|---|
-| **Herkes (hesap)** | Kayıt, giriş, **parolamı unuttum**: e-postaya gelen 6 haneli kodla parola yenileme |
+| **Herkes (hesap)** | Kayıt, giriş, **parolamı unuttum**: e-postaya gelen 6 haneli kodla parola yenileme; giriş yaptıktan sonra **parolamı değiştir** (mevcut parola sorulur) |
 | **Bağışçı** | Kayıt (TC algoritması, 81 il), profil; bağışa uygun mu (yaş 18–65, kilo ≥ 50, son bağıştan 90/120 gün) ve ne zaman uygun olacağı; gelen kan çağrılarına "Gelebilirim / Gelemem"; hastaneye yol mesafesi ve tarifi; isteğe bağlı telefona anlık bildirim / SMS |
 | **Kurum (hastane)** | Kan talebi açma (normal / acil) → uygun bağışçılara otomatik bildirim; kabul edenleri görme, bağışı kaydetme; **stok takibi** (giriş/çıkış, kritik eşik uyarısı); **stok tahmini** (istatistik + yapay zekâ); **istatistik panosu** (grafikler, CSV) |
 | **Herkes** | Kan grubu uyumluluk tablosu ("kim kime kan verebilir") |

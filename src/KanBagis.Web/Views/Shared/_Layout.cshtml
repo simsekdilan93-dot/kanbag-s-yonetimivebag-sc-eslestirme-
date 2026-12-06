@@ -80,6 +80,14 @@
                                 </span>
                             </li>
                             <li class="nav-item">
+                                @{ var parolaSayfasi = aktifController == "Hesap" && ViewContext.RouteData.Values["action"]?.ToString() == "ParolaDegistir"; }
+                                <a class="btn btn-sm btn-outline-secondary @(parolaSayfasi ? "active" : "")" asp-controller="Hesap" asp-action="ParolaDegistir"
+                                   title="Parolamı değiştir" aria-label="Parolamı değiştir" aria-current="@(parolaSayfasi ? "page" : null)">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm5.6-4A6 6 0 1 0 12.6 14H16v3h3v-3h2v-4h-8.4Z"/></svg>
+                                    <span class="d-lg-none ms-1">Parolamı değiştir</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
                                 <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
                                     <button type="submit" class="btn btn-sm btn-outline-secondary">Çıkış</button>
                                 </form>

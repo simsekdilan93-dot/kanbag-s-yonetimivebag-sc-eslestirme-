@@ -52,6 +52,25 @@ public class ParolaYenileViewModel
     public string YeniParolaTekrar { get; set; } = string.Empty;
 }
 
+public class ParolaDegistirViewModel
+{
+    [Required(ErrorMessage = "Mevcut parolanızı girin.")]
+    [DataType(DataType.Password)]
+    [Display(Name = "Mevcut parola")]
+    public string MevcutParola { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Yeni parola zorunludur.")]
+    [DataType(DataType.Password)]
+    [Display(Name = "Yeni parola")]
+    public string YeniParola { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Parolayı tekrar girin.")]
+    [DataType(DataType.Password)]
+    [Compare(nameof(YeniParola), ErrorMessage = "Parolalar eşleşmiyor.")]
+    [Display(Name = "Yeni parola (tekrar)")]
+    public string YeniParolaTekrar { get; set; } = string.Empty;
+}
+
 public abstract class KayitViewModelTemeli
 {
     [Required(ErrorMessage = "E-posta zorunludur.")]

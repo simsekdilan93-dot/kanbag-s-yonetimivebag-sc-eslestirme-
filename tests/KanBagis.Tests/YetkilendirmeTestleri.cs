@@ -262,6 +262,87 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
         Assert.Equal(HttpStatusCode.BadRequest, yanit.StatusCode);
     }
 
+    // ---------------- v1.3.0: Parolamı değiştir ----------------
+
+    [Fact]
+    public async Task Parolami_degistir_sayfasi_girissiz_acilmaz()
+    {
+        var yanit = await YeniIstemci().GetAsync("/Hesap/ParolaDegistir");
+
+        Assert.Equal(HttpStatusCode.Redirect, yanit.StatusCode);
+        Assert.StartsWith("http://localhost/Hesap/Giris", yanit.Headers.Location!.ToString());
+    }
+
+    [Fact]
+    public async Task Giris_yapan_kullanicinin_menusunde_parolami_degistir_baglantisi_var()
+    {
+        var html = await (await GirisYapmisIstemciAsync(await BagisciOlusturAsync())).GetStringAsync("/BagisciPanel");
+        Assert.Contains("href=\"/Hesap/ParolaDegistir\"", html);
+    }
+
+    [Fact]
+    public async Task Parola_degistirilir_bu_oturum_acik_kalir_diger_oturumlar_duser()
+    {
+        var eposta = await KurumOlusturAsync();
+        var buCihaz = await GirisYapmisIstemciAsync(eposta);
+        var digerCihaz = await GirisYapmisIstemciAsync(eposta);
+
+        var yanit = await buCihaz.PostAsync("/Hesap/ParolaDegistir", Form(await TokenAlAsync(buCihaz, "/Hesap/ParolaDegistir"),
+            ("MevcutParola", Parola), ("YeniParola", "YeniParola9"), ("YeniParolaTekrar", "YeniParola9")));
+
+        Assert.Equal(HttpStatusCode.Redirect, yanit.StatusCode);
+        Assert.Equal("/KurumPanel", yanit.Headers.Location!.ToString());
+        var panel = await buCihaz.GetAsync("/KurumPanel");
+        Assert.Equal(HttpStatusCode.OK, panel.StatusCode);
+        Assert.Contains("Parolanız değiştirildi", await panel.Content.ReadAsStringAsync());
+
+        // Diğer cihazdaki eski çerez artık geçersiz: girişe yönlendirilir.
+        var eski = await digerCihaz.GetAsync("/KurumPanel");
+        Assert.Equal(HttpStatusCode.Redirect, eski.StatusCode);
+        Assert.Contains("/Hesap/Giris", eski.Headers.Location!.ToString());
+
+        Assert.Equal(HttpStatusCode.Redirect, (await GirisFormuGonderAsync(YeniIstemci(), eposta, "YeniParola9")).StatusCode);
+        Assert.Contains("E-posta veya parola hatalı", await (await GirisFormuGonderAsync(YeniIstemci(), eposta, Parola)).Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Yanlis_mevcut_parolayla_form_hatayla_yeniden_gosterilir()
+    {
+        var istemci = await GirisYapmisIstemciAsync(await BagisciOlusturAsync());
+
+        var yanit = await istemci.PostAsync("/Hesap/ParolaDegistir", Form(await TokenAlAsync(istemci, "/Hesap/ParolaDegistir"),
+            ("MevcutParola", "Yanlis1234"), ("YeniParola", "YeniParola9"), ("YeniParolaTekrar", "YeniParola9")));
+
+        Assert.Equal(HttpStatusCode.OK, yanit.StatusCode);
+        Assert.Contains("Mevcut parola hatalı.", await yanit.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Parola_degistirme_csrf_belirteci_olmadan_reddedilir()
+    {
+        var istemci = await GirisYapmisIstemciAsync(await BagisciOlusturAsync());
+
+        var yanit = await istemci.PostAsync("/Hesap/ParolaDegistir", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["MevcutParola"] = Parola, ["YeniParola"] = "YeniParola9", ["YeniParolaTekrar"] = "YeniParola9",
+        }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, yanit.StatusCode);
+    }
+
+    [Fact]
+    public async Task Eposta_koduyla_parola_yenilenince_acik_oturumlar_da_duser()
+    {
+        var eposta = await KurumOlusturAsync();
+        var acikOturum = await GirisYapmisIstemciAsync(eposta);
+        var istemci = YeniIstemci();
+        await istemci.PostAsync("/Hesap/ParolamiUnuttum", Form(await TokenAlAsync(istemci, "/Hesap/ParolamiUnuttum"), ("Eposta", eposta)));
+        await istemci.PostAsync("/Hesap/ParolaYenile", Form(await TokenAlAsync(istemci, "/Hesap/ParolaYenile"),
+            ("Eposta", eposta), ("Kod", _uygulama.Eposta.SonKod(eposta)!), ("YeniParola", "YeniParola9"), ("YeniParolaTekrar", "YeniParola9")));
+
+        Assert.Equal(HttpStatusCode.Redirect, (await acikOturum.GetAsync("/KurumPanel")).StatusCode);
+    }
+
     // ---------------- Hafta 14: dağıtım ve kullanılabilirlik ----------------
 
     [Fact]

@@ -197,6 +197,89 @@ public class KimlikServiceTestleri : IDisposable
 
         Assert.Equal(0, (await _db.Context.Kullanicilar.SingleAsync()).BasarisizGirisSayisi);
     }
+
+    // ---------------- PAROLAMI DEĞİŞTİR (v1.3.0) ----------------
+
+    private async Task<int> KayitliKullaniciIdAsync() => (await _kimlik.BagisciKaydetAsync(Istek())).Kullanici!.Id;
+
+    [Fact]
+    public async Task Dogru_mevcut_parolayla_parola_degisir_eskisiyle_giris_yapilamaz()
+    {
+        var id = await KayitliKullaniciIdAsync();
+
+        var sonuc = await _kimlik.ParolaDegistirAsync(id, "Gizli1234", "YeniParola9");
+
+        Assert.Equal(ParolaDegistirmeDurumu.Basarili, sonuc.Durum);
+        Assert.Equal(GirisDurumu.Basarili, (await _kimlik.GirisYapAsync("deniz@ornek.com", "YeniParola9")).Durum);
+        Assert.Equal(GirisDurumu.HataliBilgi, (await _kimlik.GirisYapAsync("deniz@ornek.com", "Gizli1234")).Durum);
+    }
+
+    [Fact]
+    public async Task Yanlis_mevcut_parolayla_parola_degismez()
+    {
+        var id = await KayitliKullaniciIdAsync();
+
+        var sonuc = await _kimlik.ParolaDegistirAsync(id, "Yanlis1234", "YeniParola9");
+
+        Assert.Equal(ParolaDegistirmeDurumu.MevcutParolaHatali, sonuc.Durum);
+        Assert.Equal(GirisDurumu.Basarili, (await _kimlik.GirisYapAsync("deniz@ornek.com", "Gizli1234")).Durum);
+    }
+
+    [Fact]
+    public async Task Mevcut_parola_tahmini_bes_denemede_hesabi_kilitler()
+    {
+        // Açık kalmış bir oturumu ele geçiren kişi bu formla parola deneyemesin: girişle aynı sayaç ve kilit.
+        var id = await KayitliKullaniciIdAsync();
+        for (var i = 1; i < KimlikService.MaksimumHataliDeneme; i++)
+            Assert.Equal(ParolaDegistirmeDurumu.MevcutParolaHatali, (await _kimlik.ParolaDegistirAsync(id, $"Tahmin{i}00", "YeniParola9")).Durum);
+
+        var besinci = await _kimlik.ParolaDegistirAsync(id, "Tahmin500", "YeniParola9");
+
+        Assert.Equal(ParolaDegistirmeDurumu.HesapKilitli, besinci.Durum);
+        Assert.Contains("saatine kadar kilitli", besinci.Mesaj);
+        Assert.Equal(ParolaDegistirmeDurumu.HesapKilitli, (await _kimlik.ParolaDegistirAsync(id, "Gizli1234", "YeniParola9")).Durum);
+        Assert.Equal(GirisDurumu.HesapKilitli, (await _kimlik.GirisYapAsync("deniz@ornek.com", "Gizli1234")).Durum);
+    }
+
+    [Theory]
+    [InlineData("kisa1")]
+    [InlineData("sadeceharf")]
+    [InlineData("12345678")]
+    public async Task Yeni_parola_kurallara_uymali(string zayif)
+    {
+        var id = await KayitliKullaniciIdAsync();
+
+        var sonuc = await _kimlik.ParolaDegistirAsync(id, "Gizli1234", zayif);
+
+        Assert.Equal(ParolaDegistirmeDurumu.ParolaGecersiz, sonuc.Durum);
+        Assert.Equal(GirisDurumu.Basarili, (await _kimlik.GirisYapAsync("deniz@ornek.com", "Gizli1234")).Durum);
+    }
+
+    [Fact]
+    public async Task Yeni_parola_mevcut_parolayla_ayni_olamaz()
+    {
+        var id = await KayitliKullaniciIdAsync();
+
+        var sonuc = await _kimlik.ParolaDegistirAsync(id, "Gizli1234", "Gizli1234");
+
+        Assert.Equal(ParolaDegistirmeDurumu.ParolaGecersiz, sonuc.Durum);
+        Assert.Equal("Yeni parola mevcut parolayla aynı olamaz.", sonuc.Mesaj);
+    }
+
+    [Fact]
+    public async Task Parola_degisince_eski_oturum_damgasi_gecersiz_olur()
+    {
+        var id = await KayitliKullaniciIdAsync();
+        var eskiDamga = KimlikService.ParolaDamgasi((await _db.Context.Kullanicilar.SingleAsync()).ParolaHash);
+        Assert.True(await _kimlik.OturumGecerliMiAsync(id, eskiDamga));
+
+        var sonuc = await _kimlik.ParolaDegistirAsync(id, "Gizli1234", "YeniParola9");
+
+        Assert.False(await _kimlik.OturumGecerliMiAsync(id, eskiDamga));
+        Assert.True(await _kimlik.OturumGecerliMiAsync(id, KimlikService.ParolaDamgasi(sonuc.Kullanici!.ParolaHash)));
+        Assert.False(await _kimlik.OturumGecerliMiAsync(id, null));          // damgasız (eski sürüm) çerez
+        Assert.False(await _kimlik.OturumGecerliMiAsync(id + 999, eskiDamga)); // silinmiş hesap
+    }
 }
 
 /// <summary>Testte zamanı ileri sarabilmek için (kilit süresi denemesi).</summary>

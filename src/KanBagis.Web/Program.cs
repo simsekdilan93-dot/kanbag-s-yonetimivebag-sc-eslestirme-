@@ -11,6 +11,9 @@ using Microsoft.Extensions.WebEncoders;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using KanBagis.Web;
+using KanBagis.Web.Guvenlik;
+using KanBagis.Business.Kimlik;
+using Microsoft.AspNetCore.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -68,6 +71,21 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
             ? CookieSecurePolicy.SameAsRequest              // yerelde http ile de çalışsın
             : CookieSecurePolicy.Always;                    // canlıda yalnızca HTTPS
+
+        // Parola değişince (Parolamı değiştir / e-postayla yenile) diğer cihazlardaki oturumlar düşer:
+        // çerezdeki parola damgası veritabanındaki parolayla her istekte karşılaştırılır.
+        options.Events.OnValidatePrincipal = async baglam =>
+        {
+            var p = baglam.Principal!;
+            var gecerli = p.SayiGetir(System.Security.Claims.ClaimTypes.NameIdentifier) is { } id
+                && await baglam.HttpContext.RequestServices.GetRequiredService<IKimlikService>()
+                       .OturumGecerliMiAsync(id, p.FindFirst(KullaniciClaimleri.ParolaDamgasi)?.Value);
+            if (!gecerli)
+            {
+                baglam.RejectPrincipal();
+                await baglam.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
