@@ -35,6 +35,7 @@
 | E-posta alanında telefon ilk harfi büyütüyordu ("İlker@…") | Mobil kullanıcılar | `autocapitalize="none"`, `spellcheck="false"` (H13-06) |
 | Stok tablosundaki her satırda aynı "Kaydet" düğmesi | Ekran okuyucu hangi grubun kaydedileceğini bilmiyordu | Erişilebilir ad: "A Rh+ eşiklerini kaydet" |
 | 404 / 403 / 400'de boş sayfa | Herkes | Türkçe açıklama ve "Ana sayfaya dön" |
+| Parola yazarken hata görülemiyordu (özellikle telefonda) | Mobil, motor ya da görme güçlüğü olan kullanıcılar | Her parola alanında **göster/gizle** düğmesi (v1.8.0): ad "Parolayı göster/gizle", `aria-pressed`; gönderimde alan yeniden gizlenir |
 
 ## Zaten olanlar (önceki haftalar)
 

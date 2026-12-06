@@ -1,4 +1,4 @@
-# Test Sonuç Raporu (Hafta 13'te hazırlandı, güncel: v1.7.0)
+# Test Sonuç Raporu (Hafta 13'te hazırlandı, güncel: v1.8.0)
 
 | | |
 |---|---|

@@ -293,3 +293,9 @@ main > .alert:first-child { margin-top: .25rem; }
 .validation-summary-valid { display: none; }
 .field-validation-error { display: block; margin-top: .3rem; font-size: .88rem; }
 .input-validation-error { border-color: var(--kb-kirmizi) !important; }
+
+/* Parolayı göster/gizle (v1.8.0): düğme alanla aynı yükseklikte; doğrulama hatasında kenar rengi birlikte değişir. */
+.kb-parola > .btn { border-color: var(--bs-border-color); color: var(--kb-ikincil); }
+.kb-parola > .btn:hover { background: #f1f1f4; color: var(--kb-metin); }
+.kb-parola > .form-control.input-validation-error,
+.kb-parola > .form-control.input-validation-error + .btn { border-color: var(--bs-form-invalid-border-color); }

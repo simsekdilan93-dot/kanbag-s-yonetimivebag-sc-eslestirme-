@@ -10,6 +10,15 @@ Her sürüm git'te aynı adla etiketlenir (`git tag v0.1.0`).
 
 ---
 
+## [1.8.0] — 2026-12-06 · Parolayı göster / gizle
+
+### Eklendi
+- Tüm parola alanlarının (giriş, kayıt, parola yenile/değiştir, hesabımı sil) yanında **göz düğmesi**: yazılan parola görülebilir, tekrar tıklanınca gizlenir. Telefonda yazarken yanlış harfi görmeyi kolaylaştırır.
+- Erişilebilirlik: düğmenin adı "Parolayı göster / gizle", durumu `aria-pressed` ile duyurulur; form gönderilmeden önce alan yeniden gizlenir. JavaScript kapalıysa form eskisi gibi çalışır.
+- Tarayıcıda denendi: davranış, gönderimde gizlenme, hata durumunda kenar rengi, telefon genişliği; axe-core 0 ihlal. Kod değişikliği yalnızca `site.js` ve `site.css`'te; 456 test geçiyor.
+
+---
+
 ## [1.7.0] — 2026-12-06 · Hesabımı sil (KVKK)
 
 ### Eklendi
