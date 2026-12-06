@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\KanBagis.DataAccess\KanBagis.DataAccess.csproj" />
@@ -9,6 +9,11 @@
     <PackageReference Include="Anthropic" Version="13.9.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Testler iç (internal) yardımcıları doğrudan sınayabilsin (ör. tahmin geçmişinin haftalara bölünmesi). -->
+    <InternalsVisibleTo Include="KanBagis.Tests" />
   </ItemGroup>
 
   <PropertyGroup>

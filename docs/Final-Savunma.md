@@ -1,4 +1,4 @@
-# Final Teknik Özet ve Savunma Hazırlığı (v1.0.0, güncel: v1.5.0)
+# Final Teknik Özet ve Savunma Hazırlığı (v1.0.0, güncel: v1.5.1)
 
 Kan Bağışı Yönetimi ve Bağışçı Eşleştirme Sistemi · P08 · Dilan Şimşek · Bingöl Üniversitesi, Bilgisayar Programcılığı
 
@@ -11,9 +11,9 @@ Kan Bağışı Yönetimi ve Bağışçı Eşleştirme Sistemi · P08 · Dilan Ş
 | Teknoloji | C#, ASP.NET Core MVC (.NET 10), EF Core 10, SQLite, Bootstrap; xUnit |
 | Mimari | 4 proje, katmanlı: Web → Business → DataAccess → SQLite (+ Entities) |
 | Boyut | ~5.000 satır C# (Business 2.538, DataAccess 1.091, Web 1.111, Entities 292) + 1.498 satır Razor; 9 controller, 24 görünüm, 11 tablo, 9 migration |
-| Test | **428 test** (birim + entegrasyon + uçtan uca), satır kapsamı %92; 16 adımlı uçtan uca demo senaryosu otomatik doğrulanıyor |
+| Test | **432 test** (birim + entegrasyon + uçtan uca), satır kapsamı %92; 16 adımlı uçtan uca demo senaryosu otomatik doğrulanıyor |
 | Harici | OSRM (yol mesafesi), ntfy (anlık bildirim), Twilio (SMS), Claude API (tahmin) — hepsi kapalıyken de sistem çalışır |
-| Sürüm | 15 haftada 12 etiketli sürüm: v0.1.0 (vize) … **v1.0.0 (final)**; finalden sonra v1.1.0 (parolamı unuttum), v1.2.0 (yeni arayüz), v1.3.0 (parolamı değiştir), v1.4.0 (kurum onayı), v1.5.0 (e-posta doğrulama) — toplam 17 etiket, [CHANGELOG](../CHANGELOG.md) |
+| Sürüm | 15 haftada 12 etiketli sürüm: v0.1.0 (vize) … **v1.0.0 (final)**; finalden sonra v1.1.0 (parolamı unuttum), v1.2.0 (yeni arayüz), v1.3.0 (parolamı değiştir), v1.4.0 (kurum onayı), v1.5.0 (e-posta doğrulama), v1.5.1 (gün sınırı düzeltmesi) — toplam 18 etiket, [CHANGELOG](../CHANGELOG.md) |
 
 ## 2. Sistem uçtan uca (sözlü anlatım sırası)
 
@@ -53,6 +53,7 @@ Kan Bağışı Yönetimi ve Bağışçı Eşleştirme Sistemi · P08 · Dilan Ş
 | Final sonrası | Parolamı değiştir; parola değişince diğer oturumlar kapanır | v1.3.0 |
 | Final sonrası | Kurum onayı ve yönetici rolü (sahte hastane kaydına karşı) | v1.4.0 |
 | Final sonrası | Kayıtta e-posta doğrulama | v1.5.0 |
+| Final sonrası | A-01: istatistik/tahmin gün sınırı Türkiye saatine göre | v1.5.1 |
 
 ## 4. Mimari kararlar: artılar ve eksiler
 
@@ -105,7 +106,7 @@ Bugünkü yapı bir il / birkaç hastane için yeterli. Türkiye ölçeğine (y�
 
 ## 8. Savunma demosu (8 dakika)
 
-Hazırlık: `dotnet test` (428 geçmeli) → `dotnet run --project src/KanBagis.Web` → iki tarayıcı penceresi (biri gizli).
+Hazırlık: `dotnet test` (432 geçmeli) → `dotnet run --project src/KanBagis.Web` → iki tarayıcı penceresi (biri gizli).
 Senaryonun tamamı otomatik olarak da doğrulandı (16/16 adım): [Demo-Senaryosu.md](Demo-Senaryosu.md).
 
 | Süre | Adım | Söylenecek tek cümle |
@@ -118,7 +119,7 @@ Senaryonun tamamı otomatik olarak da doğrulandı (16/16 adım): [Demo-Senaryos
 | 4:00 | Stok: kritik çıkış onayı, uyarı aç/kapa | "Stok eksiye düşemez; veritabanı da engelliyor." |
 | 5:00 | Tahmin ve AI günlüğü | "Yapay zekâ çıktısı doğrulanıyor; kritik uyarıyı düşüremez." |
 | 6:00 | İstatistik, CSV | "Oranlar pay/payda ile; az veride uyarı veriyor." |
-| 6:45 | 404, /saglik, testler, GitHub etiketleri | "428 test, 17 sürüm; kurulum README ile temiz ortamda doğrulandı." |
+| 6:45 | 404, /saglik, testler, GitHub etiketleri | "432 test, 18 sürüm; kurulum README ile temiz ortamda doğrulandı." |
 | 7:30 | Soru-cevap | |
 
 **Yedek plan:** İnternet yoksa yol mesafesi kuş uçuşuna, anlık bildirim yalnızca site içine düşer; demo değişmeden çalışır.
@@ -147,5 +148,5 @@ Bilgisayar sorunu olursa: haftalık raporlardaki ekran görüntüleri ve sunumda
 ## 10. Bilinen sınırlamalar
 
 Ayrıntı: [Hata kayıtları](test/Hata-Kayitlari.md) → "Açık / bilinen sınırlamalar".
-Kurum hesabı onayı yok · e-posta doğrulama ve parola sıfırlama yok · istatistik/tahmin gün sınırı UTC (A-01) ·
+(Finalde açık olan kurum onayı, e-posta doğrulama, parola sıfırlama ve A-01 gün sınırı v1.1.0–v1.5.1'de kapatıldı.)
 Claude API canlı ortamda otomatik test edilmiyor (A-02) · SQLite tek yazıcı (A-03) · gerçek ekran okuyucuyla deneme yapılmadı.

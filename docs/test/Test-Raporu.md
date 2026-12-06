@@ -1,18 +1,18 @@
-# Test Sonuç Raporu (Hafta 13'te hazırlandı, güncel: v1.5.0)
+# Test Sonuç Raporu (Hafta 13'te hazırlandı, güncel: v1.5.1)
 
 | | |
 |---|---|
 | Tarih | 26.11.2026 (ilk sürüm) · 06.12.2026 (son çalıştırma) |
 | Komut | `dotnet test` |
-| Sonuç | **428 test, 428 geçti, 0 başarısız, 0 atlandı** (~30 sn) |
+| Sonuç | **432 test, 432 geçti, 0 başarısız, 0 atlandı** (~30 sn) |
 | Araçlar | xUnit 2.9, `WebApplicationFactory` (uçtan uca), bellek içi SQLite (gerçek migration'larla), coverlet (kapsam) |
 
 ## 1. Test piramidi
 
 ```
             ▲   Uçtan uca (HTTP)        79   %18   gerçek uygulama + gerçek HTTP isteği + çerez + CSRF
-           ▲▲▲  Entegrasyon (veritabanı) 204  %48   servis + depo + gerçek SQLite (migration, kısıtlar, transaction)
-         ▲▲▲▲▲  Birim                   145  %34   saf fonksiyonlar, sahte nesneler (HTTP, LLM, zaman)
+           ▲▲▲  Entegrasyon (veritabanı) 207  %48   servis + depo + gerçek SQLite (migration, kısıtlar, transaction)
+         ▲▲▲▲▲  Birim                   146  %34   saf fonksiyonlar, sahte nesneler (HTTP, LLM, zaman)
 ```
 
 Sınıflandırma testin gövdesine göre otomatik yapıldı (`tests/araclar/test_piramidi.py`).
@@ -30,7 +30,7 @@ iş kurallarının bir kısmını veritabanı kısıtlarıyla **birlikte** sına
 | BildirimKanaliTestleri | 13 | | | 13 |
 | IstatistikTestleri | 21 | 10 | | 31 |
 | YapayZekaTestleri | 25 | 10 | | 35 |
-| HataRegresyonTestleri | 7 | 7 | | 14 |
+| HataRegresyonTestleri | 8 | 10 | | 18 |
 | DagitimTestleri | 15 | | | 15 |
 | BagisciServiceTestleri | | 8 | | 8 |
 | BildirimServiceTestleri | | 6 | | 6 |
@@ -47,7 +47,7 @@ iş kurallarının bir kısmını veritabanı kısıtlarıyla **birlikte** sına
 | KurumOnayTestleri | | 19 | | 19 |
 | EpostaDogrulamaTestleri | | 14 | | 14 |
 | YetkilendirmeTestleri | | | 79 | 79 |
-| **Toplam** | **145** | **204** | **79** | **428** |
+| **Toplam** | **146** | **207** | **79** | **432** |
 
 ## 2. Kritik akışlar → testler
 
@@ -137,4 +137,5 @@ Her hafta tüm takım çalıştırılır; önceki haftaların testleri değişti
 | Final sonrası (v1.1.0 → v1.2.0) | 358 |
 | v1.3.0 | 372 |
 | v1.4.0 | 404 |
-| v1.5.0 | **428** |
+| v1.5.0 | 428 |
+| v1.5.1 | **432** |

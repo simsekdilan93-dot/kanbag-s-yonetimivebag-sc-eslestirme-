@@ -7,6 +7,7 @@ Her düzeltilen hatanın bir testi vardır; hata geri gelirse test kırmızıya 
 
 | No | Hata | Önem | Durum | Regresyon testi |
 |---|---|---|---|---|
+| A-01 | İstatistik panosu ve tahmin dönem/hafta sınırlarını UTC gece yarısına göre çiziyordu: Türkiye'de 00:00–03:00 arası açılan talep önceki güne/haftaya sayılıyordu (v1.5.1) | Düşük | Düzeltildi | `A01_*` (3'ü eski kodda kırmızı) |
 | H15-01 | Kritik stok uyarısı mesajında "KRİTİK" yerine "KRITIK" (`ToUpperInvariant`); final uçtan uca provada bulundu | Düşük | Düzeltildi | `H15_01_*` |
 | H13-01 | "Bugün" UTC'ye göre hesaplanıyordu: her gece 00:00–03:00 arası yaş ve 90/120 gün kuralı bir gün kayık | Yüksek | Düzeltildi | `H13_01_*` (4 test) |
 | H13-02 | 29 Şubat doğumluya "28 Şubat'ta uygun olacaksınız" deniyordu, o gün hâlâ uygun değil | Orta | Düzeltildi | `H13_02_*` (2 test) |
@@ -28,7 +29,6 @@ Her düzeltilen hatanın bir testi vardır; hata geri gelirse test kırmızıya 
 
 | No | Konu | Etki | Neden şimdilik açık |
 |---|---|---|---|
-| A-01 | İstatistik panosu ve tahmin, dönem sınırlarını UTC gününe göre çiziyor | Türkiye saatiyle 00:00–03:00 arası açılan talep önceki güne/haftaya sayılabilir | Toplam sayılar değişmiyor, yalnızca gün sınırı; H13-01'deki yardımcı (`TurkiyeZamani`) ile sonraki sürümde |
 | A-02 | Claude API istemcisi gerçek API ile otomatik test edilmiyor (kapsam %16) | Canlı API değişirse fark edilmeyebilir | Anahtar gerekir ve ücretli; davranış sahte modelle test ediliyor |
 | A-03 | SQLite tek yazıcıya izin verir | Çok yoğun eşzamanlı yazmada istekler sırayla bekler | Ders projesi ölçeği için yeterli; bekleme süresi 30 sn |
 | A-04 | OpenStreetMap yol tarifi bağlantısı dış servis hız sınırına (429) takılabiliyor | Bağlantı açılmayabilir | Dış servis; uygulamanın kendi mesafe hesabı etkilenmez |

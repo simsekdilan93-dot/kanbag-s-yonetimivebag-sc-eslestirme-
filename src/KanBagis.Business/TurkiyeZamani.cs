@@ -30,6 +30,18 @@ public static class TurkiyeZamani
         return Dilim is null ? u + SabitFark : TimeZoneInfo.ConvertTimeFromUtc(u, Dilim);
     }
 
+    /// <summary>
+    /// Türkiye'deki bir günün başlangıcının (00:00) UTC karşılığı. Veritabanında saatler UTC tutulduğu için dönem sınırları
+    /// (istatistik, tahmin) bununla çizilir: Türkiye'de 01:30'da açılan talep o güne sayılır, UTC'deki bir önceki güne değil (A-01).
+    /// </summary>
+    public static DateTime GunBaslangiciUtc(DateOnly gun)
+    {
+        var yerel = gun.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
+        return Dilim is null
+            ? DateTime.SpecifyKind(yerel - SabitFark, DateTimeKind.Utc)
+            : TimeZoneInfo.ConvertTimeToUtc(yerel, Dilim);
+    }
+
     /// <summary>UTC anı Türkiye'deki takvim gününe çevirir.</summary>
     public static DateOnly Tarih(DateTime utc) => DateOnly.FromDateTime(Yerel(utc));
 

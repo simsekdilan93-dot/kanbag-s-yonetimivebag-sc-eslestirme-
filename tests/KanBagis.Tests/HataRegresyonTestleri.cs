@@ -226,6 +226,87 @@ public class HataRegresyonTestleri
     private static KanBagisDbContext Baglam(string baglanti) =>
         new(new DbContextOptionsBuilder<KanBagisDbContext>().UseSqlite(baglanti).Options);
 
+    // ---------------- A-01: istatistik ve tahmin dönem sınırlarını UTC gününe göre çiziyordu (v1.5.1) ----------------
+    // Türkiye UTC+3: Türkiye'de 00:00–03:00 arası açılan talep UTC'de bir önceki güne düşer.
+
+    private static readonly DateTimeOffset A01Simdi = new(2026, 12, 6, 10, 0, 0, TimeSpan.Zero);   // 06.12.2026 13:00 Türkiye
+
+    private static async Task A01TalepEkleAsync(TestVeritabani db, DateTime utc, int kanGrubuId, int unite)
+    {
+        db.Context.KanTalepleri.Add(new KanTalebi
+        {
+            HastaneId = 3, KanGrubuId = kanGrubuId, UniteSayisi = unite, Aciliyet = Aciliyet.Normal,
+            Durum = TalepDurumu.Acik, OlusturmaTarihi = utc,
+        });
+        await db.Context.SaveChangesAsync();
+    }
+
+    /// <summary>Tahmin servisini kurmak için: yapay zekâ kapalı (bu testler geçmişin haftalara bölünmesini sınar).</summary>
+    private sealed class KapaliLlm : KanBagis.Business.Tahmin.ILlmIstemcisi
+    {
+        public bool Kullanilabilir => false;
+        public string Model => "yok";
+        public Task<KanBagis.Business.Tahmin.LlmYaniti> JsonIsteAsync(string sistem, string kullanici,
+            Dictionary<string, System.Text.Json.JsonElement> sema, CancellationToken iptal = default) =>
+            Task.FromResult(new KanBagis.Business.Tahmin.LlmYaniti(null, Model, Hata: "kapalı"));
+    }
+
+    [Fact]
+    public void A01_Turkiye_gununun_baslangici_UTCde_bir_onceki_gun_21_00()
+    {
+        Assert.Equal(new DateTime(2026, 12, 5, 21, 0, 0, DateTimeKind.Utc), TurkiyeZamani.GunBaslangiciUtc(new DateOnly(2026, 12, 6)));
+        Assert.Equal(DateTimeKind.Utc, TurkiyeZamani.GunBaslangiciUtc(new DateOnly(2026, 12, 6)).Kind);
+    }
+
+    [Fact]
+    public async Task A01_Donemin_ilk_gunu_Turkiye_saatiyle_gece_01de_acilan_talep_doneme_sayilir()
+    {
+        using var db = new TestVeritabani();
+        // "Son 7 gün" = 30.11–06.12 (Türkiye). 29.11.2026 22:00 UTC = 30.11.2026 01:00 Türkiye → dönemin İÇİNDE.
+        // Eski kod dönemi UTC 30.11 00:00'dan başlattığı için bu talebi dışarıda bırakıyordu.
+        await A01TalepEkleAsync(db, new DateTime(2026, 11, 29, 22, 0, 0, DateTimeKind.Utc), kanGrubuId: 2, unite: 3);
+        var servis = new KanBagis.Business.Istatistik.IstatistikService(new IstatistikRepository(db.Context), new KanStokRepository(db.Context),
+            new HastaneRepository(db.Context), new AyarlanabilirZaman(A01Simdi));
+
+        var pano = await servis.PanoAsync(new KanBagis.Business.Istatistik.PanoFiltresi(7), hastaneId: 3);
+
+        Assert.Equal(1, pano.Talep.TalepSayisi);
+        Assert.Equal(new DateTime(2026, 11, 30), pano.Baslangic);         // ekranda Türkiye tarihi
+        Assert.Equal(new DateTime(2026, 12, 7), pano.Bitis);              // bitiş hariç: dönem 30.11–06.12
+    }
+
+    [Fact]
+    public async Task A01_Turkiye_haftasinin_ilk_saatlerindeki_talep_o_haftanin_grafigine_sayilir()
+    {
+        using var db = new TestVeritabani();
+        // Son haftanın ilk günü 30.11 (Türkiye). 29.11.2026 22:00 UTC = 30.11.2026 01:00 Türkiye → SON hafta.
+        await A01TalepEkleAsync(db, new DateTime(2026, 11, 29, 22, 0, 0, DateTimeKind.Utc), kanGrubuId: 2, unite: 3);
+        var servis = new KanBagis.Business.Istatistik.IstatistikService(new IstatistikRepository(db.Context), new KanStokRepository(db.Context),
+            new HastaneRepository(db.Context), new AyarlanabilirZaman(A01Simdi));
+
+        var pano = await servis.PanoAsync(new KanBagis.Business.Istatistik.PanoFiltresi(30), hastaneId: 3);
+
+        var son = pano.Haftalar[^1];
+        Assert.Equal(new DateTime(2026, 11, 30), son.Baslangic);            // grafik etiketi Türkiye tarihi
+        Assert.Equal(3, son.TalepUnite);
+        Assert.Equal(0, pano.Haftalar[^2].TalepUnite);
+    }
+
+    [Fact]
+    public async Task A01_Tahmin_gecmisinde_hafta_basindaki_talep_dogru_haftaya_duser()
+    {
+        using var db = new TestVeritabani();
+        await A01TalepEkleAsync(db, new DateTime(2026, 11, 29, 22, 0, 0, DateTimeKind.Utc), kanGrubuId: 2, unite: 3);
+        var servis = new KanBagis.Business.Tahmin.TahminService(new TahminRepository(db.Context), new KanStokRepository(db.Context),
+            new EfRepository<KanGrubu>(db.Context), new KapaliLlm(), db.Context, new AyarlanabilirZaman(A01Simdi));
+
+        var gecmis = await servis.GecmisiTopla(A01Simdi.UtcDateTime);
+
+        var grup = gecmis.Single(g => g.KanGrubuId == 2).HaftalikUnite;
+        Assert.Equal(3, grup[^1]);
+        Assert.Equal(0, grup[^2]);
+    }
+
     private static TalepService TalepServisi(KanBagisDbContext ctx)
     {
         var zaman = new AyarlanabilirZaman(new DateTimeOffset(2026, 11, 26, 12, 0, 0, TimeSpan.Zero));

@@ -27,6 +27,6 @@ public class IstatistikController(IIstatistikService istatistik) : Controller
         var hastaneId = User.SayiGetir(KullaniciClaimleri.HastaneId);
         if (hastaneId is null) return Forbid();
         var icerik = await istatistik.CsvAsync(new PanoFiltresi(gun, hastanem, sentetik), hastaneId.Value);
-        return File(icerik, "text/csv; charset=utf-8", $"kanbagis-istatistik-{DateTime.Now:yyyyMMdd}-{gun}gun.csv");
+        return File(icerik, "text/csv; charset=utf-8", $"kanbagis-istatistik-{KanBagis.Business.TurkiyeZamani.Tarih(DateTime.UtcNow):yyyyMMdd}-{gun}gun.csv");
     }
 }

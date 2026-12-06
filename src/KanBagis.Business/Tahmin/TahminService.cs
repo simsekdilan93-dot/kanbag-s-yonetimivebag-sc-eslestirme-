@@ -124,10 +124,12 @@ public sealed class TahminService(
     }
 
     /// <summary>Son 12 haftayı (bugün dahil) kan grubu × hafta tablosuna çevirir; talep olmayan hafta 0 sayılır.</summary>
-    private async Task<List<GrupGecmisi>> GecmisiTopla(DateTime simdi)
+    internal async Task<List<GrupGecmisi>> GecmisiTopla(DateTime simdi)
     {
-        var bitis = simdi.Date.AddDays(1);
-        var baslangic = bitis.AddDays(-7 * HaftaSayisi);
+        // Haftalar Türkiye günleriyle çizilir (A-01): sınırlar Türkiye gece yarısının UTC karşılığı.
+        var bitisGunu = TurkiyeZamani.Tarih(simdi).AddDays(1);
+        var bitis = TurkiyeZamani.GunBaslangiciUtc(bitisGunu);
+        var baslangic = TurkiyeZamani.GunBaslangiciUtc(bitisGunu.AddDays(-7 * HaftaSayisi));
         var haftalik = await tahminler.HaftalikTalepleriGetirAsync(baslangic, bitis);
         var stok = (await stoklar.KanGrubuylaTumuAsync()).ToDictionary(s => s.KanGrubuId, s => s.UniteSayisi);
         var gruplar = (await kanGruplari.TumunuGetirAsync()).OrderBy(g => g.Id);

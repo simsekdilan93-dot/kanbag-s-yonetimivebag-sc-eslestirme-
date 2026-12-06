@@ -10,6 +10,17 @@ Her sürüm git'te aynı adla etiketlenir (`git tag v0.1.0`).
 
 ---
 
+## [1.5.1] — 2026-12-06 · Gün sınırı düzeltmesi (A-01)
+
+### Düzeltildi
+- **A-01:** İstatistik panosu ve stok tahmini dönem ve hafta sınırlarını UTC gece yarısına göre çiziyordu. Türkiye'de 00:00–03:00 arası açılan talep bir önceki güne/haftaya sayılıyordu. Sınırlar artık Türkiye gece yarısının UTC karşılığı (`TurkiyeZamani.GunBaslangiciUtc`); ekrandaki dönem ve grafik etiketleri Türkiye tarihi.
+- CSV dosya adındaki tarih ve kayıt formundaki en geç doğum tarihi sınırı da sunucunun saat dilimine göre değil Türkiye tarihine göre.
+
+### Testler
+- 4 regresyon testi (`A01_*`); üçü düzeltme geri alınınca kırmızı (doğrulandı). Toplam 432 test geçiyor.
+
+---
+
 ## [1.5.0] — 2026-12-06 · Kayıtta e-posta doğrulama
 
 ### Eklendi

@@ -57,7 +57,7 @@
                 </div>
                 <div class="col-md-4">
                     <label asp-for="DogumTarihi" class="form-label"></label>
-                    <input asp-for="DogumTarihi" type="date" class="form-control" max="@DateTime.Today.AddYears(-BagisciDogrulama.KayitIcinMinimumYas).ToString("yyyy-MM-dd")" />
+                    <input asp-for="DogumTarihi" type="date" class="form-control" max="@KanBagis.Business.TurkiyeZamani.Tarih(DateTime.UtcNow).AddYears(-BagisciDogrulama.KayitIcinMinimumYas).ToString("yyyy-MM-dd")" />
                     <span asp-validation-for="DogumTarihi" class="text-danger"></span>
                 </div>
                 <div class="col-md-4">

@@ -23,20 +23,25 @@ public sealed class IstatistikService(
     public async Task<Pano> PanoAsync(PanoFiltresi filtre, int hastaneId)
     {
         var gun = filtre.GecerliGun;
-        var bitis = zaman.GetUtcNow().UtcDateTime.Date.AddDays(1);          // bugün dahil
         var haftaSayisi = MetrikHesap.HaftaSayisi(gun);
-        var baslangic = bitis.AddDays(-gun);
+        // Dönem Türkiye günleriyle çizilir (A-01): sınırlar Türkiye gece yarısının UTC karşılığıdır, kayıtlar UTC tutulur.
+        // Türkiye yaz saati uygulamadığı için 7 gün her zaman 7 × 24 saattir; haftalara bölme UTC'de de doğru kalır.
+        var bitisGunu = TurkiyeZamani.Bugun(zaman).AddDays(1);                 // bugün dahil
+        var bitis = TurkiyeZamani.GunBaslangiciUtc(bitisGunu);
+        var baslangic = TurkiyeZamani.GunBaslangiciUtc(bitisGunu.AddDays(-gun));
 
         var s = new IstatistikSuzgeci(baslangic, bitis, filtre.YalnizcaHastanem ? hastaneId : null, filtre.SentetikDahil);
         // Haftalık grafik her zaman tam haftalarla çizilir; dönemi kapsayacak kadar geriye gidilir.
-        var sHafta = s with { Baslangic = bitis.AddDays(-7 * haftaSayisi) };
+        var sHafta = s with { Baslangic = TurkiyeZamani.GunBaslangiciUtc(bitisGunu.AddDays(-7 * haftaSayisi)) };
 
         var talepGruplari = await veri.TalepleriTopla(s);
         var bagisGruplari = await veri.BagislariTopla(s);
         var talep = MetrikHesap.Talep(talepGruplari, await veri.KarsilanmaSureleri(s));
         var bagis = MetrikHesap.Bagis(bagisGruplari);
         var bildirim = MetrikHesap.Bildirim(await veri.BildirimleriTopla(s));
-        var haftalar = MetrikHesap.Haftalik(bitis, haftaSayisi, await veri.TalepTarihleri(sHafta), await veri.BagisTarihleri(sHafta));
+        var haftalar = MetrikHesap.Haftalik(bitis, haftaSayisi, await veri.TalepTarihleri(sHafta), await veri.BagisTarihleri(sHafta))
+            .Select(h => h with { Baslangic = TurkiyeZamani.Yerel(h.Baslangic) })   // ekranda Türkiye tarihi
+            .ToList();
 
         var stokListesi = await stoklar.KanGrubuylaTumuAsync();
         var kanGruplari = stokListesi.Select(st => new KanGrubuSatiri(
@@ -50,7 +55,9 @@ public sealed class IstatistikService(
             : "Tüm hastaneler (bölge)";
 
         var notlar = VeriNotlari(filtre, talep, bildirim, gun, haftaSayisi);
-        var pano = new Pano(filtre with { Gun = gun }, baslangic, bitis, kapsam, talep, bagis, bildirim, kanGruplari, haftalar,
+        // Pano'daki dönem ekranda gösterilir: Türkiye tarihleri (bitiş hariç).
+        var pano = new Pano(filtre with { Gun = gun }, bitisGunu.AddDays(-gun).ToDateTime(TimeOnly.MinValue), bitisGunu.ToDateTime(TimeOnly.MinValue),
+            kapsam, talep, bagis, bildirim, kanGruplari, haftalar,
             await stoklar.AcikUyariSayisiAsync(), notlar, "");
         return pano with { OzetMetni = OzetMetni(pano) };
     }
