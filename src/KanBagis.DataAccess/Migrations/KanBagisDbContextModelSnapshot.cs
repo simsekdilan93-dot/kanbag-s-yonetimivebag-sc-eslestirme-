@@ -125,6 +125,9 @@ namespace KanBagis.DataAccess.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("HatirlatmaIzni")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("KanGrubuId")
                         .HasColumnType("INTEGER");
 
@@ -138,6 +141,9 @@ namespace KanBagis.DataAccess.Migrations
 
                     b.Property<bool>("SmsIzni")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("SonHatirlatmaTarihi")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Soyad")
                         .IsRequired()
@@ -177,6 +183,7 @@ namespace KanBagis.DataAccess.Migrations
                             Cinsiyet = "Kadin",
                             DogumTarihi = new DateOnly(1995, 4, 12),
                             Eposta = "ayse.yilmaz@ornek.com",
+                            HatirlatmaIzni = true,
                             KanGrubuId = 1,
                             Kilo = 62,
                             Sehir = "Bingöl",
@@ -192,6 +199,7 @@ namespace KanBagis.DataAccess.Migrations
                             Cinsiyet = "Erkek",
                             DogumTarihi = new DateOnly(1988, 9, 3),
                             Eposta = "mehmet.kaya@ornek.com",
+                            HatirlatmaIzni = true,
                             KanGrubuId = 8,
                             Kilo = 84,
                             Sehir = "Bingöl",
@@ -206,6 +214,7 @@ namespace KanBagis.DataAccess.Migrations
                             Ad = "Zeynep",
                             Cinsiyet = "Kadin",
                             DogumTarihi = new DateOnly(2000, 1, 25),
+                            HatirlatmaIzni = true,
                             KanGrubuId = 3,
                             Kilo = 55,
                             Sehir = "Elazığ",
@@ -221,6 +230,7 @@ namespace KanBagis.DataAccess.Migrations
                             Cinsiyet = "Erkek",
                             DogumTarihi = new DateOnly(1992, 6, 30),
                             Eposta = "ali.celik@ornek.com",
+                            HatirlatmaIzni = true,
                             KanGrubuId = 1,
                             Kilo = 78,
                             Sehir = "Bingöl",
@@ -236,6 +246,7 @@ namespace KanBagis.DataAccess.Migrations
                             Cinsiyet = "Kadin",
                             DogumTarihi = new DateOnly(1998, 11, 8),
                             Eposta = "elif.sahin@ornek.com",
+                            HatirlatmaIzni = true,
                             KanGrubuId = 8,
                             Kilo = 58,
                             Sehir = "Elazığ",
@@ -250,6 +261,7 @@ namespace KanBagis.DataAccess.Migrations
                             Ad = "Mustafa",
                             Cinsiyet = "Erkek",
                             DogumTarihi = new DateOnly(1985, 2, 14),
+                            HatirlatmaIzni = true,
                             KanGrubuId = 5,
                             Kilo = 91,
                             Sehir = "Diyarbakır",
@@ -265,6 +277,7 @@ namespace KanBagis.DataAccess.Migrations
                             Cinsiyet = "Kadin",
                             DogumTarihi = new DateOnly(1990, 7, 19),
                             Eposta = "fatma.dogan@ornek.com",
+                            HatirlatmaIzni = true,
                             KanGrubuId = 7,
                             Kilo = 67,
                             Sehir = "Bingöl",
@@ -280,6 +293,7 @@ namespace KanBagis.DataAccess.Migrations
                             Cinsiyet = "Erkek",
                             DogumTarihi = new DateOnly(1997, 3, 5),
                             Eposta = "emre.koc@ornek.com",
+                            HatirlatmaIzni = true,
                             KanGrubuId = 2,
                             Kilo = 73,
                             Sehir = "Diyarbakır",
@@ -294,6 +308,7 @@ namespace KanBagis.DataAccess.Migrations
                             Ad = "Merve",
                             Cinsiyet = "Kadin",
                             DogumTarihi = new DateOnly(2001, 12, 1),
+                            HatirlatmaIzni = true,
                             KanGrubuId = 4,
                             Kilo = 52,
                             Sehir = "Bingöl",
@@ -309,6 +324,7 @@ namespace KanBagis.DataAccess.Migrations
                             Cinsiyet = "Erkek",
                             DogumTarihi = new DateOnly(1993, 8, 22),
                             Eposta = "burak.ozturk@ornek.com",
+                            HatirlatmaIzni = true,
                             KanGrubuId = 8,
                             Kilo = 88,
                             Sehir = "Bingöl",

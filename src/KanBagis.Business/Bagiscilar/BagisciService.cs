@@ -26,6 +26,7 @@ public interface IBagisciService
     Task<IslemSonucu> ProfilGuncelleAsync(int bagisciId, ProfilGuncellemeIstegi istek);
     Task<IslemSonucu> AnlikBildirimAyarlaAsync(int bagisciId, bool ac);
     Task<IslemSonucu> SmsIzniAyarlaAsync(int bagisciId, bool izin);
+    Task<IslemSonucu> HatirlatmaIzniAyarlaAsync(int bagisciId, bool izin);
 }
 
 /// <summary>Bağışçı Kaydı ve Kan Grubu Yönetimi modülünün iş servisi.</summary>
@@ -107,6 +108,17 @@ public sealed class BagisciService(
         if (bagisci is null) return IslemSonucu.Hatali("Bağışçı bulunamadı.");
 
         bagisci.SmsIzni = izin;
+        await bagiscilar.GuncelleAsync(bagisci);
+        return IslemSonucu.Tamam;
+    }
+
+    /// <summary>"Yeniden bağış yapabilirsiniz" hatırlatması (v1.6.0).</summary>
+    public async Task<IslemSonucu> HatirlatmaIzniAyarlaAsync(int bagisciId, bool izin)
+    {
+        var bagisci = await bagiscilar.IdIleGetirAsync(bagisciId);
+        if (bagisci is null) return IslemSonucu.Hatali("Bağışçı bulunamadı.");
+
+        bagisci.HatirlatmaIzni = izin;
         await bagiscilar.GuncelleAsync(bagisci);
         return IslemSonucu.Tamam;
     }

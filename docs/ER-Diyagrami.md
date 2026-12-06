@@ -1,6 +1,6 @@
 # ER Diyagramı
 
-Güncel şema (v1.5.0): **11 tablo**. Hafta 4'teki ilk 8 tabloya sonradan eklenenler: stok hareketleri ve uyarıları (Hafta 11),
+Güncel şema (v1.6.0): **11 tablo**. Hafta 4'teki ilk 8 tabloya sonradan eklenenler: stok hareketleri ve uyarıları (Hafta 11),
 tahmin kayıtları (Hafta 10), doğrulama kodları (v1.1.0'da parola sıfırlama için; v1.5.0'da e-posta doğrulamayla ortak). Tam SQL: [db/schema.sql](db/schema.sql).
 
 ```mermaid
@@ -43,6 +43,8 @@ erDiagram
         string Sehir "81 il listesinden"
         string AnlikBildirimKanali "ntfy kanalı, boş olabilir"
         bool SmsIzni
+        bool HatirlatmaIzni "varsayılan açık (v1.6.0)"
+        datetime SonHatirlatmaTarihi "son bağıştan sonraysa yeniden gönderilmez"
         int KanGrubuId FK
     }
 

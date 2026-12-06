@@ -146,3 +146,12 @@ yapılır). Doğrulamanın kendisi (kurumu telefonla aramak) insan işidir; sist
 
 Doğrulanmış bilgisi çerezde de tutulur; çerez "doğrulanmadı" diyorsa veritabanına bakılır (başka cihazda doğrulandıysa çerez yenilenir).
 Doğrulama geri alınamadığı için doğrulanmış kullanıcıda her istekte veritabanına gidilmez.
+
+## 13. Yeniden bağış hatırlatması (v1.6.0)
+
+| Risk | Önlem |
+|---|---|
+| İstenmeyen ileti | İzin profilden kapatılabilir; her bağıştan sonra yalnızca bir hatırlatma; e-postada nasıl kapatılacağı yazar |
+| Başkasının adresine ileti gitmesi | Yalnızca e-postası doğrulanmış hesaplar |
+| Gece rahatsız etme | Türkiye saatiyle 09:00–21:00 dışında gönderilmez |
+| Kişisel verinin telefon servisine gitmesi | Anlık bildirim metninde ad, telefon, kan grubu yok; SMS kullanılmaz |

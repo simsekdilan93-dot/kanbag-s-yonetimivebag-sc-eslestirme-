@@ -49,6 +49,10 @@
                     @if (uygunluk.SonrakiUygunTarih is { } tarih)
                     {
                         <div class="small mt-1">Uygun olacağınız tarih: <strong>@tarih.ToString("dd.MM.yyyy")</strong></div>
+                        @if (b.HatirlatmaIzni && profil.SonBagisTarihi is not null)
+                        {
+                            <div class="small text-muted">O gün size e-postayla hatırlatacağız (<a asp-action="Profil">ayarlar</a>).</div>
+                        }
                     }
                 }
             </div>

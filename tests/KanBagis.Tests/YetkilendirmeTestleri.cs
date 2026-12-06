@@ -599,6 +599,29 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
         Assert.Equal(HttpStatusCode.BadRequest, yanit.StatusCode);
     }
 
+    // ---------------- v1.6.0: Yeniden bağış hatırlatması ----------------
+
+    [Fact]
+    public async Task Bagisci_profilden_hatirlatmayi_kapatip_acabilir()
+    {
+        var eposta = await BagisciOlusturAsync();
+        var istemci = await GirisYapmisIstemciAsync(eposta);
+        bool Izin()
+        {
+            using var scope = _uygulama.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<KanBagis.DataAccess.KanBagisDbContext>();
+            var id = db.Kullanicilar.Single(k => k.Eposta == eposta).BagisciId;
+            return db.Bagiscilar.Single(b => b.Id == id).HatirlatmaIzni;
+        }
+        Assert.True(Izin());
+        Assert.Contains("Yeniden bağış hatırlatması", await istemci.GetStringAsync("/BagisciPanel/Profil"));
+
+        await istemci.PostAsync("/BagisciPanel/HatirlatmaIzni", Form(await TokenAlAsync(istemci, "/BagisciPanel/Profil"), ("izin", "false")));
+        Assert.False(Izin());
+        await istemci.PostAsync("/BagisciPanel/HatirlatmaIzni", Form(await TokenAlAsync(istemci, "/BagisciPanel/Profil"), ("izin", "true")));
+        Assert.True(Izin());
+    }
+
     // ---------------- Hafta 14: dağıtım ve kullanılabilirlik ----------------
 
     [Fact]

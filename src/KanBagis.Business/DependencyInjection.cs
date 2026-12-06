@@ -59,6 +59,11 @@ public static class DependencyInjection
         services.AddSingleton<IBildirimKuyrugu>(sp => sp.GetRequiredService<BildirimKuyrugu>());
         services.AddScoped<IDisBildirimGonderici, DisBildirimGonderici>();
         services.AddHostedService<BildirimGonderimArkaPlanServisi>();
+
+        // v1.6.0: "yeniden bağış yapabilirsiniz" hatırlatması (e-posta + varsa anlık bildirim; SMS değil)
+        services.AddScoped(sp => new BagisHatirlatmaService(sp.GetRequiredService<KanBagis.DataAccess.Repositories.IBagisciRepository>(), sp.GetRequiredService<BagisUygunlukKurali>(),
+            sp.GetRequiredService<IEpostaGonderici>(), sp.GetRequiredService<NtfyKanali>(), sp.GetRequiredService<TimeProvider>()));
+        services.AddHostedService<BagisHatirlatmaArkaPlanServisi>();
         services.AddScoped<ITanimService, TanimService>();
 
         // ---- Yapay zekâ bileşeni (Hafta 10): talep ve stok tahmini. Anahtar yoksa istatistiksel tahmin kullanılır.

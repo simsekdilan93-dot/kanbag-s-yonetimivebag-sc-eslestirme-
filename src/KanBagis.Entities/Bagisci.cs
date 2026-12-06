@@ -24,6 +24,12 @@ public class Bagisci : IEntity
     /// <summary>Bağışçı SMS ile bildirim almayı kabul etti mi (açık rıza).</summary>
     public bool SmsIzni { get; set; }
 
+    /// <summary>Bekleme süresi dolunca "yeniden bağış yapabilirsiniz" hatırlatması gönderilsin mi (v1.6.0, profilden kapatılabilir).</summary>
+    public bool HatirlatmaIzni { get; set; } = true;
+
+    /// <summary>Son hatırlatmanın zamanı. Son bağıştan sonra hatırlatma yapıldıysa bir daha yapılmaz (her bağışa bir hatırlatma).</summary>
+    public DateTime? SonHatirlatmaTarihi { get; set; }
+
     public int KanGrubuId { get; set; }
     public KanGrubu KanGrubu { get; set; } = null!;
 

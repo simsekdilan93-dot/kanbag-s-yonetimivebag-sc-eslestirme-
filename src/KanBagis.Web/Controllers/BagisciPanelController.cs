@@ -126,6 +126,19 @@ public class BagisciPanelController(
         return RedirectToAction(nameof(Profil));
     }
 
+    /// <summary>"Yeniden bağış yapabilirsiniz" hatırlatması (v1.6.0).</summary>
+    [HttpPost]
+    public async Task<IActionResult> HatirlatmaIzni(bool izin)
+    {
+        if (OturumdakiBagisciId is not { } bagisciId) return Forbid();
+
+        var sonuc = await bagiscilar.HatirlatmaIzniAyarlaAsync(bagisciId, izin);
+        TempData[sonuc.Basarili ? "Mesaj" : "Hata"] = sonuc.Basarili
+            ? (izin ? "Yeniden bağış yapabileceğiniz gün size hatırlatacağız." : "Yeniden bağış hatırlatması kapatıldı.")
+            : sonuc.Hata;
+        return RedirectToAction(nameof(Profil));
+    }
+
     private async Task<BagisciProfilViewModel> GosterimAlanlariniDoldurAsync(BagisciProfilViewModel model, BagisciProfili profil)
     {
         var b = profil.Bagisci;
@@ -134,6 +147,7 @@ public class BagisciPanelController(
         model.AnlikAbonelikAdresi = b.AnlikBildirimKanali is { } kanal ? $"{ntfy.Value.TemelAdres.TrimEnd('/')}/{kanal}" : null;
         model.SmsServisAcik = twilio.Value.Etkin;
         model.SmsIzni = b.SmsIzni;
+        model.HatirlatmaIzni = b.HatirlatmaIzni;
         model.AdSoyad = $"{b.Ad} {b.Soyad}";
         model.TcMaskeli = $"{b.TcKimlikNo[..3]}*****{b.TcKimlikNo[^3..]}";   // ekranda tamamı gösterilmez
         model.DogumTarihi = b.DogumTarihi;

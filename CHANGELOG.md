@@ -10,6 +10,19 @@ Her sürüm git'te aynı adla etiketlenir (`git tag v0.1.0`).
 
 ---
 
+## [1.6.0] — 2026-12-06 · Yeniden bağış hatırlatması
+
+### Eklendi
+- **"Yeniden bağış yapabilirsiniz" hatırlatması:** son bağıştan sonra bekleme süresi (erkek 90 / kadın 120 gün) dolan ve yaş/kilo koşullarını sağlayan bağışçıya **bir kez** e-posta, anlık bildirimi açıksa telefon bildirimi gider. Arka plan servisi saatte bir çalışır; Türkiye saatiyle 09:00–21:00 dışında gönderim yapılmaz.
+- Yalnızca e-postası doğrulanmış ve hatırlatma izni açık bağışçılar; izin profilden kapatılıp açılabilir (varsayılan açık). Panelde uygun olunacak tarihin altında "O gün size hatırlatacağız" notu.
+- Hiçbir kanal ulaşamazsa hatırlatma yapılmış sayılmaz, sonraki turda yeniden denenir. Telefon mesajında kişisel veri yok; SMS kullanılmaz.
+- Veritabanı: `Bagiscilar.HatirlatmaIzni`, `SonHatirlatmaTarihi` (mevcut bağışçılarda izin açık).
+
+### Testler
+- 14 yeni test (90/120 gün sınırı, yaş/kilo, gece saatleri, tek hatırlatma, yeni bağıştan sonra yeniden hatırlatma, kanal hatasında yeniden deneme, profil düğmesi); toplam 446 test geçiyor.
+
+---
+
 ## [1.5.1] — 2026-12-06 · Gün sınırı düzeltmesi (A-01)
 
 ### Düzeltildi

@@ -27,6 +27,7 @@ Rol: **Herkes** · **Bağışçı** · **Kurum**. Kimlik (bağışçı/hastane n
 | GET/POST | `/Hesap/KayitKurum` | Herkes | Kurum (hastane) kaydı; kurum **beklemede** başlar (v1.4.0) |
 | GET | `/Hesap/ErisimEngellendi` | Herkes | Rol yetmediğinde gösterilir |
 | GET/POST | `/Hesap/ParolamiUnuttum` | Herkes | E-posta girilir; hesap varsa 6 haneli kod gönderilir. Hesap olsa da olmasa da **aynı** mesaj; aynı hesaba 60 sn'de bir kod |
+| POST | `/BagisciPanel/HatirlatmaIzni` | Bağışçı | Yeniden bağış hatırlatmasını aç/kapat (`izin=true/false`, v1.6.0) |
 | GET/POST | `/Hesap/EpostaDogrula` | Giriş yapmış | Kayıttan sonra e-postaya gelen 6 haneli kod; doğrulanınca çerez yenilenir, panele gidilir (v1.5.0) |
 | POST | `/Hesap/DogrulamaKoduGonder` | Giriş yapmış | Doğrulama kodunu yeniden gönderir (60 sn'de bir) |
 | GET/POST | `/Hesap/ParolaDegistir` | Giriş yapmış (her rol) | Mevcut parola + yeni parola. Yanlış mevcut parola giriş sayacına eklenir (5'te kilit + çıkış); başarılı olunca bu oturum yenilenir, diğer oturumlar düşer |

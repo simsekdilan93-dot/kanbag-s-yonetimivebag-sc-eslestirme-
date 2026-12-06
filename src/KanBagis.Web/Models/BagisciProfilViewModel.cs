@@ -42,4 +42,5 @@ public class BagisciProfilViewModel
     [ValidateNever] public string? AnlikKanal { get; set; }
     [ValidateNever] public bool SmsServisAcik { get; set; }
     [ValidateNever] public bool SmsIzni { get; set; }
+    [ValidateNever] public bool HatirlatmaIzni { get; set; }
 }

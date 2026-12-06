@@ -22,3 +22,4 @@ Her haftanın kodu git geçmişinde, sürümler etiket (tag) olarak durur: [Sür
 - [x] **Final sonrası (v1.4.0):** Kurum onayı ve yönetici rolü: yeni kurumlar yönetici onayına kadar talep açamaz; yönetici hesabı sunucuda komutla açılır ([Guvenlik-Notu.md](Guvenlik-Notu.md) §11)
 - [x] **Final sonrası (v1.5.0):** Kayıtta e-posta doğrulama: kod girilmeden hesap kullanılamaz, doğrulanmamış bağışçıya çağrı gitmez; kod tablosu ortaklaştırıldı ([Guvenlik-Notu.md](Guvenlik-Notu.md) §12)
 - [x] **Final sonrası (v1.5.1):** A-01 düzeltmesi: istatistik ve tahmin gün/hafta sınırları Türkiye saatine göre ([test/Hata-Kayitlari.md](test/Hata-Kayitlari.md))
+- [x] **Final sonrası (v1.6.0):** Yeniden bağış hatırlatması: bekleme süresi dolan bağışçıya bir kez e-posta / anlık bildirim ([Guvenlik-Notu.md](Guvenlik-Notu.md) §13)
