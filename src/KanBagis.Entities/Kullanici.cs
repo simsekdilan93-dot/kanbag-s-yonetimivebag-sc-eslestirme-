@@ -16,6 +16,10 @@ public class Kullanici : IEntity
     public DateTime OlusturmaTarihi { get; set; }
     public DateTime? SonGirisTarihi { get; set; }
 
+    /// <summary>Kayıtta e-postaya gelen kod girilince true (v1.5.0). Doğrulanmamış hesap yalnızca hesap sayfalarını kullanabilir;
+    /// doğrulanmamış bağışçıya kan çağrısı gönderilmez.</summary>
+    public bool EpostaDogrulandi { get; set; }
+
     // Rol = Bagisci ise dolu (1-1)
     public int? BagisciId { get; set; }
     public Bagisci? Bagisci { get; set; }

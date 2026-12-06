@@ -16,7 +16,7 @@ public class KanBagisDbContext(DbContextOptions<KanBagisDbContext> options) : Db
     public DbSet<TahminKaydi> TahminKayitlari => Set<TahminKaydi>();
     public DbSet<StokHareketi> StokHareketleri => Set<StokHareketi>();
     public DbSet<StokUyarisi> StokUyarilari => Set<StokUyarisi>();
-    public DbSet<ParolaSifirlamaKodu> ParolaSifirlamaKodlari => Set<ParolaSifirlamaKodu>();
+    public DbSet<DogrulamaKodu> DogrulamaKodlari => Set<DogrulamaKodu>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -39,5 +39,6 @@ public class KanBagisDbContext(DbContextOptions<KanBagisDbContext> options) : Db
         configurationBuilder.Properties<TahminKaynagi>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<KullaniciRolu>().HaveConversion<string>().HaveMaxLength(10);
         configurationBuilder.Properties<KurumOnayDurumu>().HaveConversion<string>().HaveMaxLength(12);
+        configurationBuilder.Properties<KodAmaci>().HaveConversion<string>().HaveMaxLength(20);
     }
 }

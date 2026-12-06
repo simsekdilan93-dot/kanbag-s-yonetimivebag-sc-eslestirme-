@@ -46,7 +46,7 @@ public class ParolaSifirlamaTestleri : IDisposable
         var kullanicilar = new KullaniciRepository(_db.Context);
         _kimlik = new KimlikService(kullanicilar, new BagisciRepository(_db.Context), new HastaneRepository(_db.Context),
             new EfRepository<KanGrubu>(_db.Context), _hasher, _zaman);
-        _servis = new ParolaSifirlamaService(kullanicilar, new ParolaSifirlamaRepository(_db.Context), _hasher, _eposta, _zaman);
+        _servis = new ParolaSifirlamaService(kullanicilar, new DogrulamaKoduRepository(_db.Context), _hasher, _eposta, _zaman);
         Assert.True(_kimlik.KurumKaydetAsync(new KurumKayitIstegi(Eposta, EskiParola, "Unutkan Hastanesi", "Bingöl", "04260000000")).Result.Basarili);
     }
 
@@ -70,7 +70,7 @@ public class ParolaSifirlamaTestleri : IDisposable
         Assert.Equal(Eposta, alici);
         Assert.Contains("parola yenileme kodu", konu);
         Assert.Contains("15 dakika", metin);
-        var kayit = Assert.Single(_db.Context.ParolaSifirlamaKodlari);
+        var kayit = Assert.Single(_db.Context.DogrulamaKodlari);
         Assert.DoesNotContain(kod, kayit.KodHash);                          // kod düz metin saklanmaz
         Assert.StartsWith("PBKDF2-SHA256$", kayit.KodHash);
     }
@@ -80,7 +80,7 @@ public class ParolaSifirlamaTestleri : IDisposable
     {
         await _servis.KodGonderAsync("boyle@biri.yok");     // istisna yok, sonuç yok: hesap varlığı sızmaz
         Assert.Empty(_eposta.Gonderilenler);
-        Assert.Empty(_db.Context.ParolaSifirlamaKodlari);
+        Assert.Empty(_db.Context.DogrulamaKodlari);
     }
 
     [Fact]
@@ -151,8 +151,8 @@ public class ParolaSifirlamaTestleri : IDisposable
         if (eski != yeni)
             Assert.Equal(SifirlamaDurumu.KodHatali, (await _servis.ParolayiYenileAsync(Eposta, eski, "Yeni12345")).Durum);
         Assert.Equal(SifirlamaDurumu.Basarili, (await _servis.ParolayiYenileAsync(Eposta, yeni, "Yeni12345")).Durum);
-        Assert.Equal(2, _db.Context.ParolaSifirlamaKodlari.Count());
-        Assert.Empty(_db.Context.ParolaSifirlamaKodlari.AsNoTracking().Where(k => k.KapanisTarihi == null));   // ikisi de kapandı
+        Assert.Equal(2, _db.Context.DogrulamaKodlari.Count());
+        Assert.Empty(_db.Context.DogrulamaKodlari.AsNoTracking().Where(k => k.KapanisTarihi == null));   // ikisi de kapandı
     }
 
     [Fact]
@@ -198,14 +198,14 @@ public class ParolaSifirlamaTestleri : IDisposable
     public void Kullanici_basina_tek_acik_kod_veritabaninda_korunur()
     {
         var kullaniciId = _db.Context.Kullanicilar.Single(k => k.Eposta == Eposta).Id;
-        ParolaSifirlamaKodu Kod() => new()
+        DogrulamaKodu Kod() => new()
         {
             KullaniciId = kullaniciId, KodHash = "x", OlusturmaTarihi = _zaman.GetUtcNow().UtcDateTime,
             SonKullanmaTarihi = _zaman.GetUtcNow().UtcDateTime.AddMinutes(15),
         };
-        _db.Context.ParolaSifirlamaKodlari.Add(Kod());
+        _db.Context.DogrulamaKodlari.Add(Kod());
         _db.Context.SaveChanges();
-        _db.Context.ParolaSifirlamaKodlari.Add(Kod());
+        _db.Context.DogrulamaKodlari.Add(Kod());
         Assert.Throws<DbUpdateException>(() => _db.Context.SaveChanges());
     }
 

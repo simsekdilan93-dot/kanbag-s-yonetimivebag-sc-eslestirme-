@@ -135,3 +135,14 @@ Bedeli: oturum açık her istekte kullanıcı tablosundan birincil anahtarla tek
 Bilinçli sınırlar: onaylı bir kurumun onayı bu ekrandan geri alınmaz (açık talepleri ve bağış kayıtları var; gerekirse veritabanından
 yapılır). Doğrulamanın kendisi (kurumu telefonla aramak) insan işidir; sistem yalnızca kararı kaydeder ve uygular.
 
+## 12. Kayıtta e-posta doğrulama (v1.5.0)
+
+| Tehdit | Önlem |
+|---|---|
+| Başkasının e-posta adresiyle hesap açılması (o adrese bildirim/e-posta gitmesi, adresin "kapılması") | Kayıttan sonra e-postaya 6 haneli kod gider; kod girilmeden hesap yalnızca hesap sayfalarını kullanabilir (genel filtre) |
+| Sahte bağışçı hesabına kan çağrısı gitmesi, kurumun sahte kişiyi araması | Doğrulanmamış hesabı olan bağışçı eşleştirmeye **aday olmaz** (sorgu düzeyinde) |
+| Kodun tahmini / tekrar kullanımı / e-posta bombardımanı | "Parolamı unuttum" ile aynı kurallar (`TekKullanimlikKod`): hash, 15 dk, 5 deneme, tek kullanım, 60 sn sınırı |
+| Parola sıfırlama kodunun doğrulamada (ya da tersi) kullanılması | Kodlar amaçla saklanır; her akış yalnızca kendi amacındaki kodu kabul eder (test edildi) |
+
+Doğrulanmış bilgisi çerezde de tutulur; çerez "doğrulanmadı" diyorsa veritabanına bakılır (başka cihazda doğrulandıysa çerez yenilenir).
+Doğrulama geri alınamadığı için doğrulanmış kullanıcıda her istekte veritabanına gidilmez.

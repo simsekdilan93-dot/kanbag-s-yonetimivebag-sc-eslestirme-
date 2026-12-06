@@ -30,7 +30,7 @@ public static class DependencyInjection
         services.AddScoped<IBildirimRepository, BildirimRepository>();
         services.AddScoped<ITahminRepository, TahminRepository>();
         services.AddScoped<IIstatistikRepository, IstatistikRepository>();
-        services.AddScoped<IParolaSifirlamaRepository, ParolaSifirlamaRepository>();
+        services.AddScoped<IDogrulamaKoduRepository, DogrulamaKoduRepository>();
 
         return services;
     }

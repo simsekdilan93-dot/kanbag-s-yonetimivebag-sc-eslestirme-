@@ -20,7 +20,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Tüm POST isteklerinde CSRF (antiforgery) belirteci zorunlu: başka bir site kullanıcının
 // tarayıcısı üzerinden onun adına form gönderemez.
 builder.Services.AddControllersWithViews(options =>
-    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    options.Filters.Add<KanBagis.Web.Guvenlik.EpostaDogrulamaFiltresi>();   // v1.5.0: doğrulanmamış hesap yalnızca hesap sayfalarını kullanır
+});
 
 // Türkçe karakterler (ı, ş, ğ...) HTML'e &#x131; gibi kodlanmadan yazılsın.
 // <, >, " gibi XSS açısından tehlikeli karakterler yine kodlanır.

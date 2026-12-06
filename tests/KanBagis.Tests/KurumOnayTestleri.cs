@@ -160,9 +160,9 @@ public class KurumOnayTestleri : IDisposable
     {
         var id = await YeniKurumAsync();
         await Assert.ThrowsAsync<SqliteException>(() =>
-            _db.Context.Database.ExecuteSqlRawAsync($"UPDATE Hastaneler SET OnayDurumu = 'Reddedildi', OnayTarihi = '2026-12-06 09:00:00' WHERE Id = {id}"));
+            _db.Context.Database.ExecuteSqlAsync($"UPDATE Hastaneler SET OnayDurumu = 'Reddedildi', OnayTarihi = '2026-12-06 09:00:00' WHERE Id = {id}"));
         await Assert.ThrowsAsync<SqliteException>(() =>
-            _db.Context.Database.ExecuteSqlRawAsync($"UPDATE Hastaneler SET OnayDurumu = 'Onaylandi' WHERE Id = {id}"));
+            _db.Context.Database.ExecuteSqlAsync($"UPDATE Hastaneler SET OnayDurumu = 'Onaylandi' WHERE Id = {id}"));
     }
 
     // ---------------- Yönetici hesabı ----------------
@@ -205,7 +205,7 @@ public class KurumOnayTestleri : IDisposable
     {
         var y = (await _onay.YoneticiEkleAsync("yonetici@ornek.com", "Yonetim123")).Kullanici!;
         await Assert.ThrowsAsync<SqliteException>(() =>
-            _db.Context.Database.ExecuteSqlRawAsync($"UPDATE Kullanicilar SET HastaneId = 1 WHERE Id = {y.Id}"));
+            _db.Context.Database.ExecuteSqlAsync($"UPDATE Kullanicilar SET HastaneId = 1 WHERE Id = {y.Id}"));
     }
 
     // ---------------- Migration ----------------

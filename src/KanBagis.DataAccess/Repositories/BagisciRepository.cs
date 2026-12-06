@@ -30,6 +30,9 @@ public class BagisciRepository(KanBagisDbContext context) : EfRepository<Bagisci
     public Task<List<BagisciAdayi>> AdaylariGetirAsync(IReadOnlyCollection<int> kanGrubuIdleri, IReadOnlyCollection<string> iller) =>
         Tablo.AsNoTracking()
              .Where(b => kanGrubuIdleri.Contains(b.KanGrubuId) && iller.Contains(b.Sehir))
+             // v1.5.0: e-postasını doğrulamamış hesaba çağrı gitmez (başkasının adına açılmış olabilir).
+             // Hesabı olmayan bağışçılar (örnek veri) etkilenmez.
+             .Where(b => !Context.Kullanicilar.Any(k => k.BagisciId == b.Id && !k.EpostaDogrulandi))
              .OrderBy(b => b.Ad)
              .Select(b => new BagisciAdayi(b, b.Bagislar.Max(x => (DateTime?)x.BagisTarihi)))
              .ToListAsync();

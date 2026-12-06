@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using KanBagis.Business.Eposta;
 using KanBagis.Business.Guvenlik;
 using KanBagis.DataAccess.Repositories;
@@ -31,24 +30,21 @@ public interface IParolaSifirlamaService
 /// "Parolamı unuttum" akışı:
 ///   1) Kullanıcı e-postasını girer → 6 haneli rastgele kod üretilir, yalnızca hash'i saklanır, kod e-postayla gönderilir.
 ///   2) Kullanıcı kodu ve yeni parolayı girer → kod doğruysa parola değişir, kod bir daha kullanılamaz.
-/// Güvenlik kuralları:
-///   • Kod kriptografik rastgele (RandomNumberGenerator), 15 dakika geçerli.
-///   • Bir kodla en fazla 5 yanlış deneme; sonra kod iptal (6 hane = 1.000.000 olasılık, 5 denemede tahmin şansı 1/200.000).
-///   • Yeni kod istenince eski kod geçersiz; aynı hesaba 60 saniyede bir kod (e-posta bombardımanına karşı).
+/// Güvenlik kuralları: kod üretimi, süre, deneme ve istek sınırları TekKullanimlikKod sınıfında; ayrıca
 ///   • Kayıtlı olmayan e-posta için de aynı yanıt ve benzer süre (hesap varlığı sızmaz).
-///   • Parola yenilenince giriş kilidi açılır.
+///   • Parola yenilenince giriş kilidi açılır ve e-posta doğrulanmış sayılır.
 /// </summary>
 public sealed class ParolaSifirlamaService(
     IKullaniciRepository kullanicilar,
-    IParolaSifirlamaRepository kodlar,
+    IDogrulamaKoduRepository kodlar,
     IParolaHasher hasher,
     IEpostaGonderici eposta,
     TimeProvider zaman) : IParolaSifirlamaService
 {
-    public static readonly TimeSpan KodGecerlilikSuresi = TimeSpan.FromMinutes(15);
-    public static readonly TimeSpan IstekAraligi = TimeSpan.FromSeconds(60);
-    public const int MaksimumDeneme = 5;
-    public const int KodUzunlugu = 6;
+    public static readonly TimeSpan KodGecerlilikSuresi = TekKullanimlikKod.GecerlilikSuresi;
+    public static readonly TimeSpan IstekAraligi = TekKullanimlikKod.IstekAraligi;
+    public const int MaksimumDeneme = TekKullanimlikKod.MaksimumDeneme;
+    public const int KodUzunlugu = TekKullanimlikKod.Uzunluk;
 
     public async Task KodGonderAsync(string epostaAdresi)
     {
@@ -58,16 +54,9 @@ public sealed class ParolaSifirlamaService(
         var kodHash = hasher.Hashle(kod);   // hesap yoksa da hesaplanır: yanıt süresi hesabın varlığını ele vermesin
 
         if (kullanici is null) return;
-        if (await kodlar.SonIstekTarihiAsync(kullanici.Id) is { } son && simdi - son < IstekAraligi) return;
+        if (await TekKullanimlikKod.CokSikMiAsync(kodlar, kullanici.Id, KodAmaci.ParolaSifirlama, simdi)) return;
 
-        await kodlar.YeniKodEkleAsync(new ParolaSifirlamaKodu
-        {
-            KullaniciId = kullanici.Id,
-            KodHash = kodHash,
-            OlusturmaTarihi = simdi,
-            SonKullanmaTarihi = simdi + KodGecerlilikSuresi,
-        }, simdi);
-
+        await kodlar.YeniKodEkleAsync(TekKullanimlikKod.Olustur(kullanici.Id, KodAmaci.ParolaSifirlama, kodHash, simdi), simdi);
         await eposta.GonderAsync(kullanici.Eposta, "Kan Bağışı — parola yenileme kodu", EpostaMetni(kod));
     }
 
@@ -76,40 +65,27 @@ public sealed class ParolaSifirlamaService(
         if (KimlikService.ParolaKuralHatasi(yeniParola) is { } parolaHatasi)
             return new SifirlamaSonucu(SifirlamaDurumu.ParolaGecersiz, parolaHatasi);
 
-        kod = (kod ?? "").Trim().Replace(" ", "");
         var kullanici = await kullanicilar.EpostaIleGetirAsync(KimlikService.EpostaNormallestir(epostaAdresi ?? ""));
-        var acik = kullanici is null ? null : await kodlar.AcikKoduGetirAsync(kullanici.Id);
+        var acik = kullanici is null ? null : await kodlar.AcikKoduGetirAsync(kullanici.Id, KodAmaci.ParolaSifirlama);
         var simdi = zaman.GetUtcNow().UtcDateTime;
 
-        if (acik is null || acik.SonKullanmaTarihi <= simdi)
+        switch (await TekKullanimlikKod.KontrolEtAsync(acik, kod, hasher, kodlar, simdi))
         {
-            if (acik is not null) { acik.KapanisTarihi = simdi; await kodlar.KaydetAsync(); }   // süresi dolan kod kapanır
-            return Hatali();
-        }
-
-        if (kod.Length != KodUzunlugu || !kod.All(char.IsAsciiDigit) || !hasher.Dogrula(kod, acik.KodHash))
-        {
-            acik.DenemeSayisi++;
-            if (acik.DenemeSayisi >= MaksimumDeneme)
-            {
-                acik.KapanisTarihi = simdi;
-                await kodlar.KaydetAsync();
+            case KodKontrolSonucu.CokDenendi:
                 return new SifirlamaSonucu(SifirlamaDurumu.CokDenendi,
                     "Çok sayıda yanlış kod girildi; bu kod iptal edildi. Lütfen yeni kod isteyin.");
-            }
-            await kodlar.KaydetAsync();
-            return Hatali();
+            case KodKontrolSonucu.Hatali:
+                return Hatali();
         }
 
-        await kodlar.KoduKullanVeParolayiDegistirAsync(acik, hasher.Hashle(yeniParola), simdi);
+        await kodlar.KoduKullanVeParolayiDegistirAsync(acik!, hasher.Hashle(yeniParola), simdi);
         return new SifirlamaSonucu(SifirlamaDurumu.Basarili);
     }
 
     private static SifirlamaSonucu Hatali() =>
         new(SifirlamaDurumu.KodHatali, "Kod hatalı ya da süresi dolmuş. Kodu kontrol edin veya yeni kod isteyin.");
 
-    /// <summary>000000–999999 arası, kriptografik olarak rastgele (Random değil: Random'un çıktısı tahmin edilebilir).</summary>
-    public static string KodUret() => RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+    public static string KodUret() => TekKullanimlikKod.Uret();
 
     public static string EpostaMetni(string kod) => $"""
         Merhaba,

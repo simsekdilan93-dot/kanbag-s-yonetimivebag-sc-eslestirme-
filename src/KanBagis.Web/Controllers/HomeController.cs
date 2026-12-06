@@ -4,6 +4,7 @@ using KanBagis.Web.Models;
 
 namespace KanBagis.Web.Controllers;
 
+[KanBagis.Web.Guvenlik.EpostaDogrulamasiGerekmez]
 public class HomeController : Controller
 {
     public IActionResult Index()

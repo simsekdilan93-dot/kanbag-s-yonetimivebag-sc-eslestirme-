@@ -59,7 +59,10 @@ else
                         <td><strong>@h.Ad</strong><div class="small text-muted">@h.Sehir</div></td>
                         <td>
                             <div>@h.Telefon</div>
-                            @foreach (var e in k.Epostalar) { <div class="small">@e</div> }
+                            @foreach (var e in k.Epostalar)
+                            {
+                                <div class="small">@e @if (k.DogrulanmamisEpostalar.Contains(e)) { <span class="badge text-bg-light border">e-posta doğrulanmadı</span> }</div>
+                            }
                             @if (k.Epostalar.Count == 0) { <div class="small text-muted">hesap yok (örnek veri)</div> }
                         </td>
                         <td class="small">@(k.KayitTarihi is { } t ? KanBagis.Business.TurkiyeZamani.Yerel(t).ToString("dd.MM.yyyy HH:mm") : "—")</td>

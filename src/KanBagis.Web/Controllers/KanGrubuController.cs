@@ -9,6 +9,7 @@ public record KanGrubuUyumlulukSatiri(string KanGrubu, List<string> Verebilecegi
 
 /// <summary>Herkese açık bilgi sayfası: hangi kan grubu kime kan verebilir?</summary>
 [AllowAnonymous]
+[KanBagis.Web.Guvenlik.EpostaDogrulamasiGerekmez]
 public class KanGrubuController(ITanimService tanimlar) : Controller
 {
     public async Task<IActionResult> Index()

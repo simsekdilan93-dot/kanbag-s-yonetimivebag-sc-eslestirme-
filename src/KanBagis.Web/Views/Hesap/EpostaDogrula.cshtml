@@ -1,0 +1,40 @@
+@model EpostaDogrulaViewModel
+@{
+    ViewData["Title"] = "E-posta doğrulama";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+        <div class="kb-form-kart">
+        <h1 class="h3 mb-2">E-postanızı doğrulayın</h1>
+        <p class="text-body-secondary">
+            <strong>@ViewBag.Eposta</strong> adresine gönderdiğimiz 6 haneli kodu girin. Doğrulamadan hesabınızı kullanamazsınız
+            ve kan çağrısı alamazsınız; bu, başkasının e-posta adresiyle hesap açılmasını engeller.
+        </p>
+
+        @if (TempData["Hata"] is string hata)
+        {
+            <div class="alert alert-warning" role="alert">@hata</div>
+        }
+
+        <form asp-action="EpostaDogrula" method="post">
+            <div class="mb-3">
+                <label asp-for="Kod" class="form-label"></label>
+                <input asp-for="Kod" class="form-control fs-5" autocomplete="one-time-code" inputmode="numeric" maxlength="7" style="letter-spacing:.3em" autofocus />
+                <span asp-validation-for="Kod" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-danger w-100">Doğrula</button>
+        </form>
+
+        <form asp-action="DogrulamaKoduGonder" method="post" class="mt-3">
+            <span class="small">Kod gelmedi mi? Spam klasörüne bakın ya da</span>
+            <button type="submit" class="btn btn-link btn-sm p-0 align-baseline">kodu yeniden gönderin</button>.
+        </form>
+        <p class="small text-body-secondary mt-2 mb-0">Kod 15 dakika geçerlidir. Yanlış adres mi yazdınız? Çıkış yapıp doğru adresle yeniden kayıt olun.</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

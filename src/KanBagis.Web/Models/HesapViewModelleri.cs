@@ -52,6 +52,14 @@ public class ParolaYenileViewModel
     public string YeniParolaTekrar { get; set; } = string.Empty;
 }
 
+public class EpostaDogrulaViewModel
+{
+    [Required(ErrorMessage = "E-postadaki 6 haneli kodu girin.")]
+    [RegularExpression(@"^\s*\d{3}\s*\d{3}\s*$", ErrorMessage = "Kod 6 rakamdan oluşur.")]
+    [Display(Name = "Doğrulama kodu")]
+    public string Kod { get; set; } = string.Empty;
+}
+
 public class ParolaDegistirViewModel
 {
     [Required(ErrorMessage = "Mevcut parolanızı girin.")]

@@ -499,6 +499,106 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
         Assert.Equal(HttpStatusCode.BadRequest, yanit.StatusCode);
     }
 
+    // ---------------- v1.5.0: Kayıtta e-posta doğrulama ----------------
+
+    /// <summary>E-postaya gelen son doğrulama kodunu doğrulama formuna girer.</summary>
+    private async Task<HttpResponseMessage> KoduGirAsync(HttpClient istemci, string eposta, string? kod = null) =>
+        await istemci.PostAsync("/Hesap/EpostaDogrula", Form(await TokenAlAsync(istemci, "/Hesap/EpostaDogrula"),
+            ("Kod", kod ?? _uygulama.Eposta.SonKod(eposta)!)));
+
+    [Theory]
+    [InlineData("/BagisciPanel")]
+    [InlineData("/BagisciPanel/Profil")]
+    public async Task Dogrulanmamis_bagisci_panele_giremez_dogrulama_sayfasina_yonlenir(string adres)
+    {
+        var istemci = await GirisYapmisIstemciAsync(await BagisciOlusturAsync(dogrulanmis: false));
+
+        var yanit = await istemci.GetAsync(adres);
+
+        Assert.Equal(HttpStatusCode.Redirect, yanit.StatusCode);
+        Assert.Equal("/Hesap/EpostaDogrula", yanit.Headers.Location!.ToString());
+    }
+
+    [Theory]
+    [InlineData("/KurumPanel")]
+    [InlineData("/KurumTalep/Yeni")]
+    [InlineData("/Stok")]
+    public async Task Dogrulanmamis_kurum_onayli_olsa_da_kurum_sayfalarina_giremez(string adres)
+    {
+        var istemci = await GirisYapmisIstemciAsync(await KurumOlusturAsync(dogrulanmis: false));
+        Assert.Equal("/Hesap/EpostaDogrula", (await istemci.GetAsync(adres)).Headers.Location!.ToString());
+    }
+
+    [Fact]
+    public async Task Dogrulanmamis_hesap_ana_sayfa_kan_gruplari_ve_cikisi_kullanabilir()
+    {
+        var istemci = await GirisYapmisIstemciAsync(await BagisciOlusturAsync(dogrulanmis: false));
+
+        Assert.Equal(HttpStatusCode.OK, (await istemci.GetAsync("/")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await istemci.GetAsync("/KanGrubu")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await istemci.GetAsync("/Hesap/EpostaDogrula")).StatusCode);
+        var cikis = await istemci.PostAsync("/Hesap/Cikis", Form(await TokenAlAsync(istemci, "/Hesap/EpostaDogrula")));
+        Assert.Equal("/", cikis.Headers.Location!.ToString());
+    }
+
+    [Fact]
+    public async Task Yanlis_dogrulama_kodu_hata_verir_hesap_dogrulanmaz()
+    {
+        var eposta = await BagisciOlusturAsync(dogrulanmis: false);
+        var istemci = await GirisYapmisIstemciAsync(eposta);
+        await istemci.PostAsync("/Hesap/DogrulamaKoduGonder", Form(await TokenAlAsync(istemci, "/Hesap/EpostaDogrula")));
+        var dogru = _uygulama.Eposta.SonKod(eposta)!;
+
+        var yanit = await KoduGirAsync(istemci, eposta, dogru == "000000" ? "111111" : "000000");
+
+        Assert.Equal(HttpStatusCode.OK, yanit.StatusCode);
+        Assert.Contains("Kod hatalı ya da süresi dolmuş", await yanit.Content.ReadAsStringAsync());
+        Assert.Equal("/Hesap/EpostaDogrula", (await istemci.GetAsync("/BagisciPanel")).Headers.Location!.ToString());
+    }
+
+    [Fact]
+    public async Task Baska_cihazda_dogrulaninca_bu_oturum_da_yeniden_giris_yapmadan_acilir()
+    {
+        var eposta = await BagisciOlusturAsync(dogrulanmis: false);
+        var birinci = await GirisYapmisIstemciAsync(eposta);
+        var ikinci = await GirisYapmisIstemciAsync(eposta);
+        await birinci.PostAsync("/Hesap/DogrulamaKoduGonder", Form(await TokenAlAsync(birinci, "/Hesap/EpostaDogrula")));
+        Assert.Equal("/BagisciPanel", (await KoduGirAsync(birinci, eposta)).Headers.Location!.ToString());
+
+        Assert.Equal(HttpStatusCode.OK, (await ikinci.GetAsync("/BagisciPanel")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Dogrulanmamis_bagisciya_kan_cagrisi_gitmez_dogrulaninca_gider()
+    {
+        // Ardahan bu sınıfta yalnızca bu testte kullanılır (örnek verideki bağışçılar başka illerde).
+        var eposta = await BagisciOlusturAsync(il: "Ardahan", kanGrubuId: 1, dogrulanmis: false);
+        var kurum = await GirisYapmisIstemciAsync(await KurumOlusturAsync(il: "Ardahan"));
+        int Bildirimleri()
+        {
+            using var scope = _uygulama.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<KanBagis.DataAccess.KanBagisDbContext>();
+            var bagisciId = db.Kullanicilar.Single(k => k.Eposta == eposta).BagisciId;
+            return db.Bildirimler.Count(b => b.BagisciId == bagisciId);
+        }
+
+        await kurum.PostAsync("/KurumTalep/Yeni", Form(await TokenAlAsync(kurum, "/KurumTalep/Yeni"), ("KanGrubuId", "1"), ("UniteSayisi", "1"), ("Aciliyet", "Normal")));
+        Assert.Equal(0, Bildirimleri());
+
+        await EpostayiDogrulanmisYapAsync(eposta);
+        var kurum2 = await GirisYapmisIstemciAsync(await KurumOlusturAsync(il: "Ardahan"));
+        await kurum2.PostAsync("/KurumTalep/Yeni", Form(await TokenAlAsync(kurum2, "/KurumTalep/Yeni"), ("KanGrubuId", "1"), ("UniteSayisi", "1"), ("Aciliyet", "Normal")));
+        Assert.Equal(1, Bildirimleri());
+    }
+
+    [Fact]
+    public async Task Dogrulama_kodu_csrf_belirteci_olmadan_reddedilir()
+    {
+        var istemci = await GirisYapmisIstemciAsync(await BagisciOlusturAsync(dogrulanmis: false));
+        var yanit = await istemci.PostAsync("/Hesap/EpostaDogrula", new FormUrlEncodedContent(new Dictionary<string, string> { ["Kod"] = "123456" }));
+        Assert.Equal(HttpStatusCode.BadRequest, yanit.StatusCode);
+    }
+
     // ---------------- Hafta 14: dağıtım ve kullanılabilirlik ----------------
 
     [Fact]
@@ -887,7 +987,7 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
     // ---------------- Kayıt formları ----------------
 
     [Fact]
-    public async Task Bagisci_kayit_formu_hesap_acar_ve_panele_goturur()
+    public async Task Bagisci_kayit_formu_hesap_acar_eposta_dogrulaninca_panele_goturur()
     {
         var istemci = YeniIstemci();
         var token = await TokenAlAsync(istemci, "/Hesap/KayitBagisci");
@@ -910,7 +1010,8 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
         }));
 
         Assert.Equal(HttpStatusCode.Redirect, yanit.StatusCode);
-        Assert.Equal("/BagisciPanel", yanit.Headers.Location!.ToString());
+        Assert.Equal("/Hesap/EpostaDogrula", yanit.Headers.Location!.ToString());
+        Assert.Equal("/BagisciPanel", (await KoduGirAsync(istemci, "formdan@ornek.com")).Headers.Location!.ToString());
 
         var panel = await istemci.GetStringAsync("/BagisciPanel");
         Assert.Contains("Merhaba, Form", panel);
@@ -918,7 +1019,7 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
     }
 
     [Fact]
-    public async Task Kurum_kayit_formu_hesap_acar_ve_panele_goturur()
+    public async Task Kurum_kayit_formu_hesap_acar_eposta_dogrulaninca_panele_goturur()
     {
         var istemci = YeniIstemci();
         var token = await TokenAlAsync(istemci, "/Hesap/KayitKurum");
@@ -935,7 +1036,8 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
         }));
 
         Assert.Equal(HttpStatusCode.Redirect, yanit.StatusCode);
-        Assert.Equal("/KurumPanel", yanit.Headers.Location!.ToString());
+        Assert.Equal("/Hesap/EpostaDogrula", yanit.Headers.Location!.ToString());
+        Assert.Equal("/KurumPanel", (await KoduGirAsync(istemci, "hastane-form@ornek.com")).Headers.Location!.ToString());
         Assert.Contains("Form Hastanesi", await istemci.GetStringAsync("/KurumPanel"));
     }
 
@@ -1021,7 +1123,8 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
     private HttpClient YeniIstemci() =>
         _uygulama.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-    private async Task<string> BagisciOlusturAsync(string il = "Bingöl", int kanGrubuId = 1)
+    /// <summary>Bağışçı hesabı açar; varsayılan olarak e-postası da doğrulanır (v1.5.0'dan önceki testler doğrulanmış hesap varsayar).</summary>
+    private async Task<string> BagisciOlusturAsync(string il = "Bingöl", int kanGrubuId = 1, bool dogrulanmis = true)
     {
         var no = Interlocked.Increment(ref _sayac);
         var eposta = $"bagisci{no}@ornek.com";
@@ -1030,11 +1133,19 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
             eposta, Parola, TestVerisi.GecerliTc(1000 + no), "Test", "Bağışçı", "05550000000",
             new DateOnly(1995, 1, 1), Cinsiyet.Kadin, 60, il, kanGrubuId));
         Assert.True(sonuc.Basarili, sonuc.Hata);
+        if (dogrulanmis) await EpostayiDogrulanmisYapAsync(eposta);
         return eposta;
     }
 
+    private async Task EpostayiDogrulanmisYapAsync(string eposta)
+    {
+        using var scope = _uygulama.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<KanBagis.DataAccess.KanBagisDbContext>().Kullanicilar
+            .Where(k => k.Eposta == eposta).ExecuteUpdateAsync(x => x.SetProperty(k => k.EpostaDogrulandi, true));
+    }
+
     /// <summary>Kurum hesabı açar; varsayılan olarak yönetici onayı da verilir (v1.4.0'dan önceki testler onaylı kurum varsayar).</summary>
-    private async Task<string> KurumOlusturAsync(string il = "Bingöl", bool onayli = true)
+    private async Task<string> KurumOlusturAsync(string il = "Bingöl", bool onayli = true, bool dogrulanmis = true)
     {
         var no = Interlocked.Increment(ref _sayac);
         var eposta = $"kurum{no}@ornek.com";
@@ -1045,6 +1156,7 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
         if (onayli)
             Assert.True((await scope.ServiceProvider.GetRequiredService<KanBagis.Business.Yonetim.IKurumOnayService>()
                 .OnaylaAsync(sonuc.Kullanici!.HastaneId!.Value)).Basarili);
+        if (dogrulanmis) await EpostayiDogrulanmisYapAsync(eposta);
         return eposta;
     }
 

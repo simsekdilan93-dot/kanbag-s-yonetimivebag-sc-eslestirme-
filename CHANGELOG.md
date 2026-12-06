@@ -10,6 +10,22 @@ Her sürüm git'te aynı adla etiketlenir (`git tag v0.1.0`).
 
 ---
 
+## [1.5.0] — 2026-12-06 · Kayıtta e-posta doğrulama
+
+### Eklendi
+- **E-posta doğrulama:** kayıttan sonra e-postaya 6 haneli kod gider (`/Hesap/EpostaDogrula`, "Kodu yeniden gönder"). Kod girilene kadar hesap yalnızca hesap sayfalarını, ana sayfayı ve kan grubu tablosunu kullanabilir; **doğrulanmamış bağışçıya kan çağrısı gitmez**. Böylece başkasının e-posta adresiyle hesap açılamaz.
+- Kod kuralları "Parolamı unuttum" ile aynı: hash'li saklama, 15 dakika, 5 deneme, tek kullanım, 60 saniyede bir kod. Başka cihazda doğrulanınca açık oturum da yeniden giriş yapmadan açılır.
+- "Parolamı unuttum" ile parolasını yenileyen kullanıcının e-postası doğrulanmış sayılır (kodu o adresten okudu). Komutla açılan yönetici doğrulanmış başlar. Yönetici listesinde doğrulanmamış kurum e-postaları işaretlenir.
+
+### Değişti
+- `ParolaSifirlamaKodlari` tablosu, amaç sütunuyla (`ParolaSifirlama` / `EpostaDogrulama`) ortak **`DogrulamaKodlari`** tablosu oldu; kod kuralları tek yerde (`TekKullanimlikKod`). Migration açık parola kodlarını yeni tabloya taşır, **mevcut hesapları doğrulanmış sayar**.
+- Test kodunda ham SQL'e değer gömen üç satır parametreli sorguya çevrildi (EF1002 uyarısı).
+
+### Testler
+- 24 yeni test (amaçların karışmaması, deneme/süre/istek sınırları, migration'ın veriyi taşıması, doğrulanmamış bağışçının aday olmaması, sayfa engelleri, CSRF); toplam 428 test geçiyor. Erişilebilirlik denetimi yeni sayfada 0 ihlal.
+
+---
+
 ## [1.4.0] — 2026-12-06 · Kurum onayı ve yönetici rolü
 
 ### Eklendi

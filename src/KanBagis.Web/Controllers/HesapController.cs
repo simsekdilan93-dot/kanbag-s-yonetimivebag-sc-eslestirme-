@@ -13,7 +13,9 @@ namespace KanBagis.Web.Controllers;
 
 // Sınıfta [AllowAnonymous] YOK: varsa aksiyondaki [Authorize]'ı ezer (ASP0026) ve "Parolamı değiştir" girişsiz açılırdı.
 // Genel bir yetki politikası olmadığı için giriş, kayıt ve parola yenileme aksiyonları zaten herkese açıktır.
-public class HesapController(IKimlikService kimlik, ITanimService tanimlar, IParolaSifirlamaService parolaSifirlama) : Controller
+[EpostaDogrulamasiGerekmez]   // hesap sayfaları (giriş, kayıt, doğrulama, parola) doğrulanmamış hesaba da açık
+public class HesapController(IKimlikService kimlik, ITanimService tanimlar, IParolaSifirlamaService parolaSifirlama,
+    IEpostaDogrulamaService epostaDogrulama) : Controller
 {
     // ---------------- GİRİŞ ----------------
 
@@ -128,6 +130,59 @@ public class HesapController(IKimlikService kimlik, ITanimService tanimlar, IPar
         return PaneleYonlendir(sonuc.Kullanici!.Rol);
     }
 
+    // ---------------- E-POSTA DOĞRULAMA (v1.5.0) ----------------
+
+    [Authorize]
+    [HttpGet]
+    public IActionResult EpostaDogrula()
+    {
+        if (User.FindFirst(KullaniciClaimleri.EpostaDogrulandi)?.Value == "1") return PaneleYonlendir();
+        ViewBag.Eposta = User.Identity?.Name;
+        return View(new EpostaDogrulaViewModel());
+    }
+
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> EpostaDogrula(EpostaDogrulaViewModel model)
+    {
+        ViewBag.Eposta = User.Identity?.Name;
+        if (!ModelState.IsValid) return View(model);
+
+        var sonuc = await epostaDogrulama.DogrulaAsync(KullaniciId(), model.Kod);
+        if (sonuc.Durum is EpostaDogrulamaDurumu.KodHatali or EpostaDogrulamaDurumu.CokDenendi)
+        {
+            ModelState.AddModelError(nameof(model.Kod), sonuc.Mesaj!);
+            model.Kod = string.Empty;
+            return View(model);
+        }
+
+        // Çerez "doğrulandı" bilgisiyle yenilenir.
+        await OturumAcAsync(sonuc.Kullanici!);
+        TempData["Mesaj"] = sonuc.Kullanici!.Rol == KullaniciRolu.Kurum
+            ? "E-posta adresiniz doğrulandı. Kurumunuz yönetici tarafından onaylanınca kan talebi açabilirsiniz."
+            : "E-posta adresiniz doğrulandı. Hoş geldiniz!";
+        return PaneleYonlendir(sonuc.Kullanici.Rol);
+    }
+
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> DogrulamaKoduGonder()
+    {
+        var durum = await epostaDogrulama.KodGonderAsync(KullaniciId());
+        if (durum == KodGonderimDurumu.ZatenDogrulanmis) return PaneleYonlendir();
+        TempData[durum == KodGonderimDurumu.Gonderilemedi ? "Hata" : "Mesaj"] = DogrulamaKoduMesaji(durum);
+        return RedirectToAction(nameof(EpostaDogrula));
+    }
+
+    private static string DogrulamaKoduMesaji(KodGonderimDurumu durum) => durum switch
+    {
+        KodGonderimDurumu.Gonderildi => "Doğrulama kodu e-posta adresinize gönderildi. Gelmediyse istenmeyen (spam) klasörüne bakın.",
+        KodGonderimDurumu.CokSik => "Kod az önce gönderildi; yeni kod için 1 dakika bekleyin.",
+        _ => "E-posta gönderilemedi. Biraz sonra \"Kodu yeniden gönder\" ile tekrar deneyin.",
+    };
+
+    private int KullaniciId() => User.SayiGetir(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value;
+
     // ---------------- ÇIKIŞ ----------------
 
     [HttpPost]
@@ -162,8 +217,7 @@ public class HesapController(IKimlikService kimlik, ITanimService tanimlar, IPar
             return View(await KanGruplariniDoldurAsync(model));
         }
 
-        await OturumAcAsync(sonuc.Kullanici!);
-        return PaneleYonlendir(KullaniciRolu.Bagisci);
+        return await DogrulamayaGonderAsync(sonuc.Kullanici!);
     }
 
     [HttpGet]
@@ -187,9 +241,7 @@ public class HesapController(IKimlikService kimlik, ITanimService tanimlar, IPar
             return View(model);
         }
 
-        await OturumAcAsync(sonuc.Kullanici!);
-        TempData["Mesaj"] = "Kaydınız alındı. Kurumunuz yönetici tarafından doğrulandıktan sonra kan talebi açabilirsiniz; onaylanınca e-posta alacaksınız.";
-        return PaneleYonlendir(KullaniciRolu.Kurum);
+        return await DogrulamayaGonderAsync(sonuc.Kullanici!);
     }
 
     // ---------------- YETKİSİZ ERİŞİM ----------------
@@ -202,6 +254,17 @@ public class HesapController(IKimlikService kimlik, ITanimService tanimlar, IPar
     }
 
     // ---------------- YARDIMCILAR ----------------
+
+    /// <summary>Kayıttan sonra: oturum açılır, doğrulama kodu gönderilir, doğrulama sayfasına gidilir.</summary>
+    private async Task<IActionResult> DogrulamayaGonderAsync(Kullanici kullanici)
+    {
+        await OturumAcAsync(kullanici);
+        var durum = await epostaDogrulama.KodGonderAsync(kullanici.Id);
+        TempData[durum == KodGonderimDurumu.Gonderilemedi ? "Hata" : "Mesaj"] = durum == KodGonderimDurumu.Gonderildi
+            ? $"Hesabınız açıldı. {kullanici.Eposta} adresine 6 haneli bir doğrulama kodu gönderdik."
+            : DogrulamaKoduMesaji(durum);
+        return RedirectToAction(nameof(EpostaDogrula));
+    }
 
     private Task OturumAcAsync(Kullanici kullanici) =>
         // Her girişte YENİ bir çerez üretilir; giriş öncesi çerez kullanılmaz (session fixation koruması).

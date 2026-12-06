@@ -1,13 +1,17 @@
 namespace KanBagis.Entities;
 
+/// <summary>Kodun ne için gönderildiği. Bir amaçla gönderilen kod diğerinde kullanılamaz.</summary>
+public enum KodAmaci { ParolaSifirlama, EpostaDogrulama }
+
 /// <summary>
-/// "Parolamı unuttum" ile e-postaya gönderilen tek kullanımlık kod.
+/// E-postaya gönderilen tek kullanımlık 6 haneli kod: "Parolamı unuttum" (v1.1.0) ve kayıtta e-posta doğrulama (v1.5.0).
 /// Kodun KENDİSİ saklanmaz, yalnızca tuzlu hash'i (parola gibi): veritabanı ele geçirilse bile kod okunamaz.
 /// Kod kısa süre geçerlidir, sınırlı sayıda denenebilir ve bir kez kullanılabilir.
 /// </summary>
-public class ParolaSifirlamaKodu : IEntity
+public class DogrulamaKodu : IEntity
 {
     public int Id { get; set; }
+    public KodAmaci Amac { get; set; }
     public string KodHash { get; set; } = string.Empty;
     public DateTime OlusturmaTarihi { get; set; }
     public DateTime SonKullanmaTarihi { get; set; }

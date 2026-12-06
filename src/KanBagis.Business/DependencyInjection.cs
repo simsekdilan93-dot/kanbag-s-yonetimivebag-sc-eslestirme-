@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddSingleton<IParolaHasher>(new Pbkdf2ParolaHasher());
         services.AddScoped<IKimlikService, KimlikService>();
         services.AddScoped<IParolaSifirlamaService, ParolaSifirlamaService>();   // "Parolamı unuttum" (v1.1.0)
+        services.AddScoped<IEpostaDogrulamaService, EpostaDogrulamaService>();   // Kayıtta e-posta doğrulama (v1.5.0)
         services.AddScoped<KanBagis.Business.Yonetim.IKurumOnayService, KanBagis.Business.Yonetim.KurumOnayService>();   // Kurum onayı (v1.4.0)
         services.AddSingleton<IEpostaGonderici, SmtpEpostaGonderici>();
         services.AddSingleton<BagisUygunlukKurali>();

@@ -27,6 +27,8 @@ Rol: **Herkes** · **Bağışçı** · **Kurum**. Kimlik (bağışçı/hastane n
 | GET/POST | `/Hesap/KayitKurum` | Herkes | Kurum (hastane) kaydı; kurum **beklemede** başlar (v1.4.0) |
 | GET | `/Hesap/ErisimEngellendi` | Herkes | Rol yetmediğinde gösterilir |
 | GET/POST | `/Hesap/ParolamiUnuttum` | Herkes | E-posta girilir; hesap varsa 6 haneli kod gönderilir. Hesap olsa da olmasa da **aynı** mesaj; aynı hesaba 60 sn'de bir kod |
+| GET/POST | `/Hesap/EpostaDogrula` | Giriş yapmış | Kayıttan sonra e-postaya gelen 6 haneli kod; doğrulanınca çerez yenilenir, panele gidilir (v1.5.0) |
+| POST | `/Hesap/DogrulamaKoduGonder` | Giriş yapmış | Doğrulama kodunu yeniden gönderir (60 sn'de bir) |
 | GET/POST | `/Hesap/ParolaDegistir` | Giriş yapmış (her rol) | Mevcut parola + yeni parola. Yanlış mevcut parola giriş sayacına eklenir (5'te kilit + çıkış); başarılı olunca bu oturum yenilenir, diğer oturumlar düşer |
 | GET/POST | `/Hesap/ParolaYenile` | Herkes | E-posta + kod + yeni parola. Kod 15 dk geçerli, 5 yanlış denemede iptal, tek kullanımlık; başarılı olunca giriş kilidi açılır |
 
@@ -83,3 +85,6 @@ Tümü `[Authorize(Roles = Yonetici)]`; POST'lar CSRF belirteci ister. Yönetici
 
 **Onaylı kurum filtresi (`[OnayliKurum]`):** `/KurumTalep/*`, `/Stok/*`, `/Tahmin/*`, `/Istatistik/*` onaysız kurumu `/KurumPanel`'e yönlendirir
 (onay durumu her istekte veritabanından okunur). `/KurumPanel` onaysız kuruma yalnızca onay durumunu gösterir.
+
+**E-posta doğrulama filtresi (v1.5.0, genel):** giriş yapmış ama e-postasını doğrulamamış kullanıcı `/Hesap/*`, `/` ve `/KanGrubu`
+dışındaki her sayfadan `/Hesap/EpostaDogrula`'ya yönlendirilir.

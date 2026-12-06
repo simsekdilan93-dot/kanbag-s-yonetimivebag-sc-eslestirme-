@@ -115,6 +115,7 @@ public sealed class KurumOnayService(
             Eposta = adres,
             ParolaHash = hasher.Hashle(parola),
             Rol = KullaniciRolu.Yonetici,
+            EpostaDogrulandi = true,   // sunucuda komutla açıldı
             OlusturmaTarihi = zaman.GetUtcNow().UtcDateTime,
         };
         await kullanicilar.EkleAsync(kullanici);

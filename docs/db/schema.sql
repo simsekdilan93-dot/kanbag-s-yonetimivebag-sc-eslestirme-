@@ -1097,3 +1097,31 @@ COMMIT;
 INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
 VALUES ('20261206093236_KurumOnayi', '10.0.13');
 
+BEGIN TRANSACTION;
+ALTER TABLE "Kullanicilar" ADD "EpostaDogrulandi" INTEGER NOT NULL DEFAULT 1;
+
+CREATE TABLE "DogrulamaKodlari" (
+    "Id" INTEGER NOT NULL CONSTRAINT "PK_DogrulamaKodlari" PRIMARY KEY AUTOINCREMENT,
+    "Amac" TEXT NOT NULL,
+    "KodHash" TEXT NOT NULL,
+    "OlusturmaTarihi" TEXT NOT NULL,
+    "SonKullanmaTarihi" TEXT NOT NULL,
+    "DenemeSayisi" INTEGER NOT NULL,
+    "KapanisTarihi" TEXT NULL,
+    "KullaniciId" INTEGER NOT NULL,
+    CONSTRAINT "CK_DogrulamaKodu_Deneme" CHECK (DenemeSayisi >= 0),
+    CONSTRAINT "CK_DogrulamaKodu_Sure" CHECK (SonKullanmaTarihi > OlusturmaTarihi),
+    CONSTRAINT "FK_DogrulamaKodlari_Kullanicilar_KullaniciId" FOREIGN KEY ("KullaniciId") REFERENCES "Kullanicilar" ("Id") ON DELETE CASCADE
+);
+
+CREATE UNIQUE INDEX "IX_DogrulamaKodlari_KullaniciId_Amac" ON "DogrulamaKodlari" ("KullaniciId", "Amac") WHERE KapanisTarihi IS NULL;
+
+INSERT INTO DogrulamaKodlari (Amac, KodHash, OlusturmaTarihi, SonKullanmaTarihi, DenemeSayisi, KapanisTarihi, KullaniciId) SELECT 'ParolaSifirlama', KodHash, OlusturmaTarihi, SonKullanmaTarihi, DenemeSayisi, KapanisTarihi, KullaniciId FROM ParolaSifirlamaKodlari;
+
+DROP TABLE "ParolaSifirlamaKodlari";
+
+INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261206094848_EpostaDogrulama', '10.0.13');
+
+COMMIT;
+

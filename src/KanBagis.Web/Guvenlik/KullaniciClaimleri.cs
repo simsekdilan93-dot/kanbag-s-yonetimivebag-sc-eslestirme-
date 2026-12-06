@@ -15,6 +15,7 @@ public static class KullaniciClaimleri
     public const string BagisciId = "kanbagis:bagisciId";
     public const string HastaneId = "kanbagis:hastaneId";
     public const string ParolaDamgasi = "kanbagis:parolaDamgasi";
+    public const string EpostaDogrulandi = "kanbagis:epostaDogrulandi";
 
     public static ClaimsPrincipal Olustur(Kullanici kullanici)
     {
@@ -24,6 +25,7 @@ public static class KullaniciClaimleri
             new(ClaimTypes.Name, kullanici.Eposta),
             new(ClaimTypes.Role, kullanici.Rol.ToString()),
             new(ParolaDamgasi, KimlikService.ParolaDamgasi(kullanici.ParolaHash)),
+            new(EpostaDogrulandi, kullanici.EpostaDogrulandi ? "1" : "0"),
         };
 
         if (kullanici.BagisciId is { } bagisciId)

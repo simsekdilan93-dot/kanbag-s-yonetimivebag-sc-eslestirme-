@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 namespace KanBagis.DataAccess.Repositories;
 
 /// <summary>Yönetici listesindeki bir kurum: hastane, personel hesaplarının e-postaları ve ilk hesabın açılış tarihi.</summary>
-public sealed record KurumKaydi(Hastane Hastane, List<string> Epostalar, DateTime? KayitTarihi);
+public sealed record KurumKaydi(Hastane Hastane, List<string> Epostalar, DateTime? KayitTarihi, List<string> DogrulanmamisEpostalar);
 
 public interface IHastaneRepository : IRepository<Hastane>
 {
@@ -31,14 +31,15 @@ public class HastaneRepository(KanBagisDbContext context) : EfRepository<Hastane
         var ids = hastaneler.Select(h => h.Id).ToList();
         var hesaplar = await Context.Kullanicilar.AsNoTracking()
             .Where(k => k.HastaneId != null && ids.Contains(k.HastaneId.Value))
-            .Select(k => new { HastaneId = k.HastaneId!.Value, k.Eposta, k.OlusturmaTarihi })
+            .Select(k => new { HastaneId = k.HastaneId!.Value, k.Eposta, k.OlusturmaTarihi, k.EpostaDogrulandi })
             .ToListAsync();
 
         return hastaneler
             .Select(h =>
             {
                 var hs = hesaplar.Where(k => k.HastaneId == h.Id).OrderBy(k => k.OlusturmaTarihi).ToList();
-                return new KurumKaydi(h, hs.Select(k => k.Eposta).ToList(), hs.Count > 0 ? hs[0].OlusturmaTarihi : null);
+                return new KurumKaydi(h, hs.Select(k => k.Eposta).ToList(), hs.Count > 0 ? hs[0].OlusturmaTarihi : null,
+                    hs.Where(k => !k.EpostaDogrulandi).Select(k => k.Eposta).ToList());
             })
             .OrderBy(k => k.KayitTarihi ?? DateTime.MinValue).ThenBy(k => k.Hastane.Id)
             .ToList();
