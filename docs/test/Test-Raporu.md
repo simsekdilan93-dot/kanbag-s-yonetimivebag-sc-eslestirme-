@@ -1,17 +1,17 @@
-# Test Sonuç Raporu (Hafta 13'te hazırlandı, güncel: v1.8.0)
+# Test Sonuç Raporu (Hafta 13'te hazırlandı, güncel: v1.9.0)
 
 | | |
 |---|---|
 | Tarih | 26.11.2026 (ilk sürüm) · 06.12.2026 (son çalıştırma) |
 | Komut | `dotnet test` |
-| Sonuç | **456 test, 456 geçti, 0 başarısız, 0 atlandı** (~35 sn) |
+| Sonuç | **461 test, 461 geçti, 0 başarısız, 0 atlandı** (~30 sn) |
 | Araçlar | xUnit 2.9, `WebApplicationFactory` (uçtan uca), bellek içi SQLite (gerçek migration'larla), coverlet (kapsam) |
 
 ## 1. Test piramidi
 
 ```
-            ▲   Uçtan uca (HTTP)        83   %18   gerçek uygulama + gerçek HTTP isteği + çerez + CSRF
-           ▲▲▲  Entegrasyon (veritabanı) 226  %50   servis + depo + gerçek SQLite (migration, kısıtlar, transaction)
+            ▲   Uçtan uca (HTTP)        86   %19   gerçek uygulama + gerçek HTTP isteği + çerez + CSRF
+           ▲▲▲  Entegrasyon (veritabanı) 228  %49   servis + depo + gerçek SQLite (migration, kısıtlar, transaction)
          ▲▲▲▲▲  Birim                   147  %32   saf fonksiyonlar, sahte nesneler (HTTP, LLM, zaman)
 ```
 
@@ -28,7 +28,7 @@ iş kurallarının bir kısmını veritabanı kısıtlarıyla **birlikte** sına
 | ParolaHasherTestleri | 10 | | | 10 |
 | OsrmMesafeTestleri | 12 | | | 12 |
 | BildirimKanaliTestleri | 13 | | | 13 |
-| IstatistikTestleri | 21 | 10 | | 31 |
+| IstatistikTestleri | 21 | 12 | | 33 |
 | YapayZekaTestleri | 25 | 10 | | 35 |
 | HataRegresyonTestleri | 8 | 10 | | 18 |
 | DagitimTestleri | 15 | | | 15 |
@@ -48,8 +48,8 @@ iş kurallarının bir kısmını veritabanı kısıtlarıyla **birlikte** sına
 | EpostaDogrulamaTestleri | | 14 | | 14 |
 | BagisHatirlatmaTestleri | 1 | 12 | | 13 |
 | HesapSilmeTestleri | | 7 | | 7 |
-| YetkilendirmeTestleri | | | 83 | 83 |
-| **Toplam** | **147** | **226** | **83** | **456** |
+| YetkilendirmeTestleri | | | 86 | 86 |
+| **Toplam** | **147** | **228** | **86** | **461** |
 
 ## 2. Kritik akışlar → testler
 
@@ -147,4 +147,5 @@ Her hafta tüm takım çalıştırılır; önceki haftaların testleri değişti
 | v1.5.0 | 428 |
 | v1.5.1 | 432 |
 | v1.6.0 | 446 |
-| v1.7.0 | **456** |
+| v1.7.0 | 456 |
+| v1.9.0 | **461** |

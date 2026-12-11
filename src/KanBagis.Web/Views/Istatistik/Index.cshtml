@@ -29,7 +29,8 @@
             <label class="form-check-label small" for="sentetik">Sentetik geçmişi dahil et</label>
         </div>
         <button class="btn btn-sm btn-outline-secondary">Uygula</button>
-        <a class="btn btn-sm btn-danger" asp-action="Csv" asp-route-gun="@f.Gun" asp-route-hastanem="@f.YalnizcaHastanem" asp-route-sentetik="@f.SentetikDahil">CSV indir</a>
+        <a class="btn btn-sm btn-danger" asp-action="Pdf" asp-route-gun="@f.Gun" asp-route-hastanem="@f.YalnizcaHastanem" asp-route-sentetik="@f.SentetikDahil">PDF indir</a>
+        <a class="btn btn-sm btn-outline-danger" asp-action="Csv" asp-route-gun="@f.Gun" asp-route-hastanem="@f.YalnizcaHastanem" asp-route-sentetik="@f.SentetikDahil">CSV indir</a>
     </form>
 </div>
 

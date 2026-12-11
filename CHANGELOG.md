@@ -10,6 +10,18 @@ Her sürüm git'te aynı adla etiketlenir (`git tag v0.1.0`).
 
 ---
 
+## [1.9.0] — 2026-12-11 · İstatistik panosunu PDF olarak indirme
+
+### Eklendi
+- İstatistik panosunda **"PDF indir"** düğmesi (`/Istatistik/Pdf`, "CSV indir"in yanında): seçili dönem ve süzgeçlerle (son 7/30/90/365 gün, yalnızca hastanem, sentetik geçmiş) yazdırılabilir A4 rapor. İçerik: özet, metrik kartları, haftalık ve kan grubuna göre talep/bağış grafikleri, kan grubu tablosu, bildirim özeti, veri notları ve metrik tanımları; sayfa numarası ve oluşturma zamanı.
+- PDF panoyla aynı veriyi kullanır, kendi hesabını yapmaz; yalnızca toplu sayılar içerir (KVKK). Grafiklerde eksen 0'dan başlar, oranlar pay/payda ile yazılır.
+- PDF sunucuda **QuestPDF** (Community lisansı: eğitim ve küçük projeler için ücretsiz) ile üretilir.
+
+### Testler
+- 5 yeni test (indirme, dosya adı ve türü, geçersiz dönemin 90 güne düşmesi, bağışçı ve onaysız kurum engeli, boş ve çok sayfalı veriyle üretim); toplam 461 test geçiyor.
+
+---
+
 ## [1.8.0] — 2026-12-06 · Parolayı göster / gizle
 
 ### Eklendi

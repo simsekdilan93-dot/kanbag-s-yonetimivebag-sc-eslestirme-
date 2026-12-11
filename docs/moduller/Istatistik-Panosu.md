@@ -67,6 +67,9 @@ yakın tutulur (SVG küçültülünce yazılar okunaksızlaşır). Grafiklerin a
 
 - Pano başında sayılardan üretilen **kısa özet metni** (ör. "Son 90 günde 12 talep… %89'u karşılandı… Kritik stok: 0 Rh-").
 - **Veri notları:** az veri, açık talepler, telefonu kapalı bildirimler, sentetik veri gibi durumlar gizlenmez, yazılır.
+- **PDF indir (v1.9.0):** aynı süzgeçle A4 rapor: özet, metrik kartları, haftalık ve kan grubu grafikleri (yatay çubuk, eksen 0'dan),
+  kan grubu tablosu, bildirim özeti, veri notları, metrik tanımları. Pano verisini (`Pano`) kullanır, ayrı hesap yapmaz.
+  `KanBagis.Web/Raporlar/IstatistikPdf.cs`, QuestPDF (Community lisansı).
 - **CSV indir:** aynı süzgeçle; Türkçe Excel için `;` ayraç, UTF-8 BOM, ondalık virgül. `= + - @` ile başlayan metinlerin başına `'` eklenir (formül enjeksiyonu).
 
 ## 6. Yanlış/eksik veri sonucu nasıl etkiler?

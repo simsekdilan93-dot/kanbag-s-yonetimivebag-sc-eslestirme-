@@ -172,6 +172,7 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
         var engel = await bagisci.GetAsync("/Istatistik");
         Assert.Contains("/Hesap/ErisimEngellendi", engel.Headers.Location!.ToString());
         Assert.Contains("/Hesap/ErisimEngellendi", (await bagisci.GetAsync("/Istatistik/Csv")).Headers.Location!.ToString());
+        Assert.Contains("/Hesap/ErisimEngellendi", (await bagisci.GetAsync("/Istatistik/Pdf")).Headers.Location!.ToString());
 
         var kurum = await GirisYapmisIstemciAsync(await KurumOlusturAsync());
         var html = await kurum.GetStringAsync("/Istatistik?gun=365");
@@ -191,6 +192,31 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
         Assert.Equal("text/csv", yanit.Content.Headers.ContentType!.MediaType);
         Assert.Contains("30gun.csv", yanit.Content.Headers.ContentDisposition!.ToString());
         Assert.Contains("Metrik;Değer", await yanit.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Istatistik_pdf_indirilir_sayfada_baglantisi_var()
+    {
+        var kurum = await GirisYapmisIstemciAsync(await KurumOlusturAsync());
+        Assert.Contains("href=\"/Istatistik/Pdf?gun=365&amp;hastanem=False&amp;sentetik=True\"", await kurum.GetStringAsync("/Istatistik?gun=365&sentetik=true"));
+
+        var yanit = await kurum.GetAsync("/Istatistik/Pdf?gun=365&sentetik=true");
+
+        Assert.Equal(HttpStatusCode.OK, yanit.StatusCode);
+        Assert.Equal("application/pdf", yanit.Content.Headers.ContentType!.MediaType);
+        Assert.Contains("365gun.pdf", yanit.Content.Headers.ContentDisposition!.ToString());
+        var icerik = await yanit.Content.ReadAsByteArrayAsync();
+        Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(icerik, 0, 4));
+        Assert.True(icerik.Length > 5_000);
+    }
+
+    [Fact]
+    public async Task Gecersiz_donemle_pdf_90_gune_duser()
+    {
+        var kurum = await GirisYapmisIstemciAsync(await KurumOlusturAsync());
+        var yanit = await kurum.GetAsync("/Istatistik/Pdf?gun=-5");
+        Assert.Equal(HttpStatusCode.OK, yanit.StatusCode);
+        Assert.Contains("90gun.pdf", yanit.Content.Headers.ContentDisposition!.ToString());
     }
 
     // ---------------- v1.1.0: Parolamı unuttum ----------------
@@ -365,6 +391,7 @@ public class YetkilendirmeTestleri : IClassFixture<YetkilendirmeTestleri.TestUyg
     [InlineData("/Stok")]
     [InlineData("/Tahmin")]
     [InlineData("/Istatistik")]
+    [InlineData("/Istatistik/Pdf")]
     public async Task Onaysiz_kurum_talep_stok_tahmin_istatistik_sayfalarina_giremez(string adres)
     {
         var kurum = await GirisYapmisIstemciAsync(await KurumOlusturAsync(onayli: false));

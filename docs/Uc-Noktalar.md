@@ -65,6 +65,7 @@ Rol: **Herkes** · **Bağışçı** · **Kurum**. Kimlik (bağışçı/hastane n
 | GET | `/Tahmin/Gunluk`, `/Tahmin/Kayit/{id}` | AI kullanım günlüğü: istem, ham çıktı, doğrulama notları |
 | GET | `/Istatistik` | `?gun=7\|30\|90\|365&hastanem=true&sentetik=true` |
 | GET | `/Istatistik/Csv` | Aynı süzgeçle CSV dosyası (`text/csv`, UTF-8 BOM, `;`) |
+| GET | `/Istatistik/Pdf` | Aynı süzgeçle yazdırılabilir PDF raporu (`application/pdf`, v1.9.0) |
 
 ## Uygulamanın çağırdığı dış API'ler
 

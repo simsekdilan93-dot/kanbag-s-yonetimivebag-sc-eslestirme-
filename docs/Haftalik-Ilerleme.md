@@ -25,3 +25,4 @@ Her haftanın kodu git geçmişinde, sürümler etiket (tag) olarak durur: [Sür
 - [x] **Final sonrası (v1.6.0):** Yeniden bağış hatırlatması: bekleme süresi dolan bağışçıya bir kez e-posta / anlık bildirim ([Guvenlik-Notu.md](Guvenlik-Notu.md) §13)
 - [x] **Final sonrası (v1.7.0):** Hesabımı sil (KVKK): kişisel veriler silinir/anonimleşir, bağış kayıtları kişiye bağlanamadan kalır ([Guvenlik-Notu.md](Guvenlik-Notu.md) §14)
 - [x] **Final sonrası (v1.8.0):** Parola alanlarında göster/gizle düğmesi ([Erisilebilirlik.md](Erisilebilirlik.md))
+- [x] **Final sonrası (v1.9.0):** İstatistik panosunu PDF olarak indirme ([moduller/Istatistik-Panosu.md](moduller/Istatistik-Panosu.md))

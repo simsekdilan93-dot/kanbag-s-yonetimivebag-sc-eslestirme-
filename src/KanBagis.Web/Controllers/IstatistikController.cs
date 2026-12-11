@@ -29,4 +29,15 @@ public class IstatistikController(IIstatistikService istatistik) : Controller
         var icerik = await istatistik.CsvAsync(new PanoFiltresi(gun, hastanem, sentetik), hastaneId.Value);
         return File(icerik, "text/csv; charset=utf-8", $"kanbagis-istatistik-{KanBagis.Business.TurkiyeZamani.Tarih(DateTime.UtcNow):yyyyMMdd}-{gun}gun.csv");
     }
+
+    /// <summary>Dışa aktarma: aynı süzgeçle yazdırılabilir PDF raporu (v1.9.0).</summary>
+    public async Task<IActionResult> Pdf(int gun = 90, bool hastanem = false, bool sentetik = false)
+    {
+        var hastaneId = User.SayiGetir(KullaniciClaimleri.HastaneId);
+        if (hastaneId is null) return Forbid();
+        var pano = await istatistik.PanoAsync(new PanoFiltresi(gun, hastanem, sentetik), hastaneId.Value);
+        var simdi = DateTime.UtcNow;
+        return File(KanBagis.Web.Raporlar.IstatistikPdf.Olustur(pano, simdi), "application/pdf",
+            $"kanbagis-istatistik-{KanBagis.Business.TurkiyeZamani.Tarih(simdi):yyyyMMdd}-{pano.Filtre.Gun}gun.pdf");
+    }
 }

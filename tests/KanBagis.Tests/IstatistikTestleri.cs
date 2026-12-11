@@ -207,6 +207,31 @@ public class IstatistikTestleri
         Assert.Equal(90, pano.Filtre.Gun);
     }
 
+    // ---------------- PDF (v1.9.0) ----------------
+
+    [Fact]
+    public async Task Pdf_bos_veriyle_de_uretilir()
+    {
+        using var db = new TestVeritabani();
+        var pano = await Servis(db).PanoAsync(new PanoFiltresi(7, YalnizcaHastanem: true), 3);   // 3 no'lu hastanenin kaydı yok
+
+        var pdf = KanBagis.Web.Raporlar.IstatistikPdf.Olustur(pano, Simdi.UtcDateTime);
+
+        Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(pdf, 0, 4));
+    }
+
+    [Fact]
+    public async Task Pdf_dolu_veriyle_ve_uzun_notlarla_uretilir()
+    {
+        using var db = new TestVeritabani();
+        var pano = await Servis(db).PanoAsync(new PanoFiltresi(365, SentetikDahil: true), 1);
+        pano = pano with { VeriNotlari = [.. pano.VeriNotlari, .. Enumerable.Repeat(new string('ş', 400), 30)] };   // birden çok sayfa
+
+        var pdf = KanBagis.Web.Raporlar.IstatistikPdf.Olustur(pano, Simdi.UtcDateTime);
+
+        Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(pdf, 0, 4));
+    }
+
     // ---------------- CSV ----------------
 
     [Fact]
